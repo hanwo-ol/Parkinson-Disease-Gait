@@ -1,0 +1,4 @@
+{
+  "_note": "PLACEHOLDER -- manual per-subject exclusions, keyed by subject ID exactly as it appears in the clinical CRF, value is a free-text reason. Our own real exclusion list is not included here (subject IDs + clinical reasons are cohort-specific, not methodology). Example entry:",
+  "example_subject_id": "Reason for exclusion (e.g. abnormal gait trajectory, doctor's decision, measurement error)"
+}

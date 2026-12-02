@@ -1,0 +1,116 @@
+{
+  "paths": {
+    "raw_root": "./data",
+    "out_root": "./output_1m_offset"
+  },
+  "pipeline_toggles": {
+    "run_stage0": true,
+    "run_stage1": true,
+    "run_stage2": true,
+    "run_stage3": true,
+    "load_from_cache": false,
+    "cache_path": "intermediate_cache.pkl"
+  },
+  "parameters": {
+    "grid_points": 101,
+    "grid_min": 0,
+    "grid_max": 100,
+    "fdr_alpha": 0.05,
+    "exclude_variables": ["mtp_angle"],
+    "min_trials_for_analysis": 20,
+    "pca_max_components": 5
+  },
+  "converter_config": {
+    "smooth_window_sec": 0.18,
+    "min_cycle_sec": 0.55,
+    "max_cycle_sec": 1.80,
+    "min_valid_fraction": 0.75,
+    "max_rel_ap_m": 1.50,
+    "min_hs_prominence_m": 0.03,
+    "toe_search_start_pct": 0.05,
+    "toe_search_end_pct": 0.80
+  },
+  "sites": [
+    {
+      "name": "example_site",
+      "_note": "PLACEHOLDER -- add one entry per data-collection site you actually have. name/relative_dir/subject_prefixes are entirely yours to choose; nothing downstream assumes any particular site name.",
+      "relative_dir": "./data/example_site",
+      "subject_prefixes": ["SUBJ"],
+      "trc_name_template": "{trial_name}.trc",
+      "mot_name_template": "{trial_name}.mot"
+    }
+  ],
+  "clinical_source": {
+    "mode": "google_sheet",
+    "_note_mode": "run_stage0() always tries sheet_base_url first and falls back to local_fallback_glob on any failure (network error, placeholder URL, missing sheet) -- so leaving sheet_base_url as a placeholder and only providing local CSVs under <raw_root>/01_clinical_crf/ works fine; you do not need a real Google Sheet.",
+    "sheet_base_url": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID_HERE/gviz/tq",
+    "local_fallback_glob": "01_clinical_crf/*.csv",
+    "exclusions_path": "pipeline/config/exclusions.json",
+    "site_sheets": [
+      {
+        "site": "example_site",
+        "demographic_sheet": "example_site",
+        "demographic_header_row": 0,
+        "feasibility_sheet": "example_site_feasibility",
+        "feasibility_header_row": 0
+      }
+    ],
+    "feasibility_override_cols": ["TUG_1", "TUG_2", "TUG_3", "6m_1", "6m_2", "6m_3"],
+    "column_map": {
+      "subject": ["피험자번호", "Session Name", "피험자 번호"],
+      "group": ["피험자군", "Group"],
+      "age": ["만 나이", "Age"],
+      "sex": ["성별", "Sex"],
+      "height_m": ["키 (m)", "키(m)", "Height"],
+      "weight_kg": ["체중 (kg)", "체중(kg)", "Weight"],
+      "HY_stage": ["호엔-야 단계", "호엔야", "HY_stage", "HY"],
+      "UPDRS": ["UPDRS 점수", "UPDRS"],
+      "medication": ["촬영 전 당일 복약여부", "복약여부", "medication"],
+      "recording_date": ["녹화일자", "녹화 일자", "date"],
+      "birth_year": ["출생년도", "출생 년도"],
+      "arm_dominance": ["주손 (arm dominance)", "주손", "arm_dominance"],
+      "leg_dominance": ["주발 (leg dominance)", "주발", "leg_dominance"],
+      "TUG_1": ["TUG_1", "TUG1"],
+      "TUG_2": ["TUG_2", "TUG2"],
+      "TUG_3": ["TUG_3", "TUG3"],
+      "6m_1": ["6m_1", "6m1"],
+      "6m_2": ["6m_2", "6m2"],
+      "6m_3": ["6m_3", "6m3"]
+    },
+    "keep_cols": [
+      "subject", "group", "age", "sex", "height_m", "weight_kg",
+      "HY_stage", "UPDRS", "medication", "recording_date", "birth_year",
+      "arm_dominance", "leg_dominance",
+      "TUG_1", "TUG_2", "TUG_3", "6m_1", "6m_2", "6m_3", "source_file"
+    ],
+    "base_required_fields": [
+      "subject", "recording_date", "sex", "birth_year", "age",
+      "height_m", "weight_kg", "arm_dominance", "leg_dominance", "group"
+    ],
+    "min_weight_kg": 20.0
+  },
+  "group_labels": {
+    "column": "group",
+    "disease_value": "Parkinson",
+    "control_value": "Control",
+    "disease_required_fields": ["HY_stage", "UPDRS", "medication"]
+  },
+  "trial_protocol": {
+    "trial_names": ["6m_1", "6m_2", "6m_3"],
+    "accepted_grades": ["O", "△"],
+    "stride_extraction_grades": ["O"],
+    "crop_distance_m": 6.0,
+    "crop_start_offset_m": 1.0,
+    "_note": "crop_start_offset_m added for the 1m-offset reproduction run (protocol-setter: recording starts 1m before the official 0m line) -- extract_stride_series_1m_offset.py reads this; the shared extract_stride_series.py does not and stays at implicit 0.0."
+  },
+  "gait_event_detection": {
+    "min_dist_sec": 0.42,
+    "prom_ratio": 0.14,
+    "min_prom_m": 0.040,
+    "stride_length_bounds_m": [0.05, 1.50],
+    "stride_time_bounds_s": [0.10, 1.20],
+    "step_width_max_m": 0.60,
+    "swing_time_bounds_s": [0.10, 1.50],
+    "toe_clearance_bounds_m": [-0.05, 0.50]
+  }
+}

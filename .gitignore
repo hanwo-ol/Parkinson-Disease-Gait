@@ -1,0 +1,5 @@
+# participant data and all results stay out of the repository
+data/
+output/
+__pycache__/
+*.pyc
