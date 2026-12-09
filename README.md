@@ -14,7 +14,7 @@ pipeline/   Stage 1: OpenCap motion files -> stride-level joint-angle features (
             stride definition in pipeline/STRIDE_DEFINITION.md
 lib/        shared loaders and models (strides, feature pooling, mixed models, body diagrams, pose rendering)
 analysis/   Stage 2: statistics reported in the paper
-figures/    Figures 2-5 and Supplementary Figures S1-S6 (Figure 1 is a hand-drawn schematic)
+figures/    Figures 2-5 and Supplementary Figures S1-S7 (Figure 1 is a hand-drawn schematic)
 paths.py    every input and output location
 run_all.py  runs Stage 2 and the figures in order
 ```
@@ -48,12 +48,12 @@ Columns of `clinical_extra.csv` (empty where not applicable):
 | `subject` | study code, as in the analysis sets |
 | `updrs3_total` | MDS-UPDRS part III total (external set; empty if not rated) |
 | `updrs3_upper`, `updrs3_lower` | MDS-UPDRS part III upper-limb subtotal (both sets) and lower-limb subtotal (internal set) |
-| `updrs3_upper_r_minus_l`, `rigidity_upper_r_minus_l`, `bradykinesia_upper_r_minus_l` | right-minus-left difference of the upper-limb total, upper-limb rigidity (3.3) and upper-limb bradykinesia (3.4-3.6) (internal set) |
 | `more_affected_side` | more affected upper limb, `L` or `R` (internal set; empty if symmetric or not recorded) |
 | `rigidity_upper`, `posture_3_13` | upper-limb rigidity (3.3, both arms) and posture (3.13) (external set) |
 | `hy_stage` | Hoehn and Yahr stage (external set) |
 | `height_fill`, `weight_kg_fill` | height and weight used where the analysis set has none (controls) |
 | `on_PD_drug`, `LEDD_mg` | anti-parkinsonian medication on the recording day and levodopa-equivalent daily dose (external set) |
+| `disease_duration_y` | recording date minus the patient-reported date of symptom onset, in years (external set, patients) |
 
 ## Running
 
@@ -85,11 +85,13 @@ Results are written to `output/`. The values in the tables of the paper are take
 | SD and overlap of participant values, external range of motion, trunk rotation | `analysis/armrot_descriptive.py` |
 | Redundancy of the upper-arm rotation features (Supplementary Figure S3) | `analysis/pca14.py`, `figures/figS3_S4_pca_external42.py` |
 | 42 features refitted without age | `analysis/age_sensitivity.py` |
-| Gait speed, posture and geometry covariates, more affected arm, H&Y <= 2 (Supplementary Table S3) | `analysis/speed.py`, `analysis/sens_geom.py`, `analysis/quick_checks.py` |
+| Gait speed, posture and geometry covariates, arm-swing range of motion, trunk flexion and shoulder position by group, more affected arm, H&Y <= 2 (Supplementary Table S3) | `analysis/speed.py`, `analysis/sens_geom.py`, `analysis/quick_checks.py` |
+| External controls left out one at a time (Supplementary Table S3) | `analysis/loo_external_controls.py` |
 | Trial-to-trial consistency (ICC, MDC) | `analysis/reliability.py` |
 | Clinical associations (Supplementary Table S4) | `analysis/clinical_link_base.py`, `analysis/clinical_link.py` |
-| Classification (Supplementary Table S5, Supplementary Figure S5) | `analysis/roc_demo_gait.py`, `analysis/roc_sig_nested.py`, `figures/figS5_roc.py` |
-| Joint-angle contributions (Supplementary Figure S6) | `analysis/shap_detail.py`, `analysis/shap_decomp.py`, `figures/figS6_shap.py` |
+| Upper-arm rotation by participant (Supplementary Figure S5) | `figures/figS5_individual.py` |
+| Classification (Supplementary Table S5, Supplementary Figure S6) | `analysis/roc_demo_gait.py`, `figures/figS6_roc.py` |
+| Joint-angle contributions (Supplementary Figure S7) | `analysis/shap_detail.py`, `analysis/shap_decomp.py`, `figures/figS7_shap.py` |
 | Sign conventions (Supplementary Table S1) | `analysis/sign_check_base.py`, `analysis/sign_check.py` |
 | Supplementary Figures S1-S2 | `figures/figS1_S2_angles_features.py` |
 

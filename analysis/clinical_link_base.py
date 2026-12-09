@@ -1,7 +1,7 @@
 """Clinical associations of upper-arm rotation in patients (Supplementary Table S4).
 armrot = participant mean of (arm_rot_l_mean + arm_rot_r_mean) / 2 (pooled features, mean over strides).
 Internal set: MDS-UPDRS part III total, upper-limb subtotal, H&Y. External set: total, upper-limb subtotal, upper-limb
-rigidity (3.3, both arms), posture (3.13), H&Y (analysis_sets/clinical_extra.csv).
+rigidity (3.3, both arms), posture (3.13), H&Y and, post hoc, disease duration (analysis_sets/clinical_extra.csv).
 Age-adjusted partial Spearman correlation (ranks, residuals on the rank of age), 95% CI by Fisher z.
 Output: output/clinical_link_base.csv
 """
@@ -56,14 +56,14 @@ ti["UPDRS_upper"] = X.updrs3_upper.reindex(ti.index)
 
 # ---------------------------------------------------------------- external set
 te = armrot(VAL_FEATURES_CSV, VAL_CLINICAL_CSV)
-for c in ("updrs3_total", "updrs3_upper", "rigidity_upper", "posture_3_13", "hy_stage"):
+for c in ("updrs3_total", "updrs3_upper", "rigidity_upper", "posture_3_13", "hy_stage", "disease_duration_y"):
     te[c] = X[c].reindex(te.index)
 te = te.rename(columns={"updrs3_total": "UPDRS_total", "updrs3_upper": "UPDRS_upper",
                         "rigidity_upper": "rigidity_arm_3_3", "hy_stage": "HY"})
 
 rows = []
 for sname, t, clins in [("internal", ti, ["UPDRS_total", "UPDRS_upper", "HY"]),
-                        ("external", te, ["UPDRS_total", "UPDRS_upper", "rigidity_arm_3_3", "posture_3_13", "HY"])]:
+                        ("external", te, ["UPDRS_total", "UPDRS_upper", "rigidity_arm_3_3", "posture_3_13", "HY", "disease_duration_y"])]:
     for c in clins:
         r, p, n = pspear(t.armrot, t[c], t.age)
         lo, hi = pspear_ci(r, n)

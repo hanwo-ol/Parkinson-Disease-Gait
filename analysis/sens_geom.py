@@ -3,6 +3,9 @@ armrot = participant mean of (arm_rot_l_mean + arm_rot_r_mean) / 2; participant-
 with one covariate added at a time: height, mean elbow flexion, trunk flexion, trunk rotation, forward position of the
 shoulders relative to C7 (virtual markers, pelvis frame). Also: upper-arm rotation computed from the virtual markers as
 the outcome, and the internal set without the controls recorded at the external-set site.
+Post hoc: mean sagittal range of motion of the upper arm (arm_flex_rom, mean of left and right) added as a covariate and
+its Spearman correlation with armrot over all participants; group differences in trunk flexion and in the forward
+position of the shoulders (OLS covariate ~ group + age + sex).
 Output: output/sens_geom.json (aggregates only)
 """
 import sys as _sys; from pathlib import Path as _P
@@ -12,6 +15,7 @@ import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 import statsmodels.formula.api as smf
+from scipy import stats
 
 from stride_capped_common import load_feature_clinical_pair, TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV, VAL_FEATURES_CSV, VAL_CLINICAL_CSV
 from stride_capped_common import find_ipsi_contra_pairs
@@ -20,7 +24,8 @@ from pooled_feature_lmm_fdr import pooled_feature_name
 num = lambda s: pd.to_numeric(s, errors="coerce")
 unit = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
 dot = lambda a, b: (a * b).sum(-1)
-FEATS = ["arm_rot_l_mean", "arm_rot_r_mean", "elbow_flex_l_mean", "elbow_flex_r_mean", "lumbar_extension_cycle_mean", "lumbar_rotation_cycle_mean"]
+FEATS = ["arm_rot_l_mean", "arm_rot_r_mean", "elbow_flex_l_mean", "elbow_flex_r_mean", "lumbar_extension_cycle_mean", "lumbar_rotation_cycle_mean",
+         "arm_flex_l_rom", "arm_flex_r_rom"]
 STRIDES = pd.concat([pd.read_csv(STRIDE_SERIES_INTERNAL),
                      pd.read_csv(STRIDE_SERIES_EXTERNAL)])
 STRIDES = STRIDES[STRIDES.stride_index <= 2]
@@ -100,6 +105,7 @@ for name, (fc, cc) in {"internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "ex
                                male=(df.sex == "M").astype(float).values).groupby("subject").mean()
     t["armrot"] = t[["arm_rot_l_mean", "arm_rot_r_mean"]].mean(axis=1)
     t["elbow_flex"] = t[["elbow_flex_l_mean", "elbow_flex_r_mean"]].mean(axis=1)
+    t["arm_flex_rom"] = t[["arm_flex_l_rom", "arm_flex_r_rom"]].mean(axis=1)
     t = t.rename(columns={"lumbar_extension_cycle_mean": "lumbar_extension", "lumbar_rotation_cycle_mean": "lumbar_rotation"})
     c = pd.read_csv(cc).drop_duplicates("subject").set_index("subject")
     h = num(c.height_m).where(num(c.height_m).notna() | (c.group != "Control"), HEIGHT_FILL.reindex(c.index))
@@ -112,6 +118,11 @@ for name, (fc, cc) in {"internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "ex
         R[f"+{cov}"] = ols(t, "armrot", cov)
     R["mk_rot"] = ols(t, "mk_rot")
     R["corr_armrot_mkrot"] = float(t[["armrot", "mk_rot"]].corr().iloc[0, 1])
+    # post hoc
+    R["+arm_flex_rom"] = ols(t, "armrot", "arm_flex_rom")
+    rho, p = stats.spearmanr(t.armrot, t.arm_flex_rom, nan_policy="omit")
+    R["spearman_armrot_armflexrom"] = {"rho": float(rho), "p": float(p)}
+    R["group_diff"] = {cov: ols(t, cov) for cov in ("lumbar_extension", "C7_shoulder_AP")}
     if name == "internal":
         R["without_JBUH_HC"] = ols(t[~t.index.str.startswith("JBUH")], "armrot")
     S[name] = R

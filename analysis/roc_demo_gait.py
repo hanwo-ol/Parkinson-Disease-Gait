@@ -6,7 +6,8 @@ standardisation and clipping at +-10 are fitted on each training fold; L2 logist
 participant (internal, out-of-fold); the five fold models averaged (external). Probabilities averaged per participant.
 95% CIs of AUROC and of AUROC differences: paired bootstrap stratified by group (B = 2,000, seed 2026), models fixed;
 DeLong test for the difference between age + sex and age + sex + gait.
-Outputs: output/roc_demo_gait.csv, output/roc_demo_gait.json
+Outputs: output/roc_demo_gait.csv, output/roc_demo_gait.json, output/roc_demo_gait_preds.csv (per-participant
+probabilities, for Supplementary Figure S6)
 """
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
@@ -102,4 +103,5 @@ for s in ["internal", "external"]:
         rows.append({"set": s, "model": k, "AUROC": auc[k], "lo": R[s]["ci"][k][0], "hi": R[s]["ci"][k][1]})
     print(s, json.dumps(R[s], ensure_ascii=False))
 pd.DataFrame(rows).to_csv(OUT / "roc_demo_gait.csv", index=False)
+pd.concat([P[k].assign(set=k[0], model=k[1]) for k in P]).to_csv(OUT / "roc_demo_gait_preds.csv", index=False)
 (OUT / "roc_demo_gait.json").write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf-8")

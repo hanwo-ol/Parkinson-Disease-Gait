@@ -1,6 +1,7 @@
 """Table 1: participant characteristics of the analysed participants (aggregates only).
 Continuous variables: mean +- SD (n shown if missing), Welch t test PD vs HC within each set. Sex: n (%), Fisher exact test.
-H&Y: median [IQR], values outside 1-5 treated as missing. MDS-UPDRS part III total. Medication on the recording day.
+H&Y: median [IQR], values outside 1-5 treated as missing. MDS-UPDRS part III total. Disease duration (external set):
+median [IQR]. Medication on the recording day.
 Values not carried in the analysis sets are read from analysis_sets/clinical_extra.csv. Output: output/table1.csv
 """
 import sys as _sys; from pathlib import Path as _P
@@ -55,6 +56,9 @@ for set_, (fc, cc) in {"Internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "Ex
     u = g["PD"].UPDRS3.dropna()
     rows.append({"Set": set_, "Variable": "MDS-UPDRS Part III", "PD": f"{u.mean():.1f} ± {u.std():.1f}" + (f" (n = {len(u)})" if len(u) < len(g["PD"]) else ""),
                  "HC": "—", "p": np.nan})
+    dd = X.disease_duration_y.reindex(g["PD"].subject).dropna() if set_ == "External" else pd.Series(dtype=float)
+    rows.append({"Set": set_, "Variable": "Disease duration, years, median [IQR]", "HC": "—", "p": np.nan,
+                 "PD": f"{dd.median():.1f} [{dd.quantile(.25):.1f}–{dd.quantile(.75):.1f}]" if len(dd) else "not recorded"})
     if set_ == "Internal":
         # internal: CRF item "taken before recording on the day" (O/X)
         med = g["PD"].medication.astype(str).str.strip().str.upper()

@@ -1,5 +1,5 @@
 """Shared body diagram (viewed from behind; subject's right = figure right) for Figure 2 and Figure 5b.
-One circle per angle (28); labels in two columns with leader lines. Used for Figure 2 and Supplementary Figure S6.
+One circle per angle (28); labels in two columns with leader lines. Used for Figure 2 and Supplementary Figure S7.
 """
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))

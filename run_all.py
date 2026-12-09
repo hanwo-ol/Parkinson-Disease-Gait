@@ -29,16 +29,16 @@ STEPS = [
     # sensitivity, consistency, clinical
     "analysis/speed.py",
     "analysis/sens_geom.py",
+    "analysis/loo_external_controls.py",
     "analysis/quick_checks.py",
     "analysis/reliability.py",
     "analysis/clinical_link_base.py",
     "analysis/clinical_link.py",
     # classification (secondary)
     "analysis/roc_demo_gait.py",
-    "analysis/roc_sig_nested.py",
     "analysis/shap_detail.py",
     "analysis/shap_decomp.py",
-    # checks reported in Methods / Supplementary Information
+    # checks reported in Methods
     "analysis/sign_check_base.py",
     "analysis/sign_check.py",
     "analysis/lmm_assumptions.py",
@@ -51,8 +51,9 @@ STEPS = [
     "figures/fig5_external.py",
     "figures/figS1_S2_angles_features.py",
     "figures/figS3_S4_pca_external42.py",
-    "figures/figS5_roc.py",
-    "figures/figS6_shap.py",
+    "figures/figS5_individual.py",
+    "figures/figS6_roc.py",
+    "figures/figS7_shap.py",
 ]
 
 INPUTS = ["TRAIN_FEATURES_CSV", "TRAIN_CLINICAL_CSV", "VAL_FEATURES_CSV", "VAL_CLINICAL_CSV",
