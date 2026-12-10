@@ -1,6 +1,7 @@
 """Table 1: participant characteristics of the analysed participants (aggregates only).
 Continuous variables: mean +- SD (n shown if missing), Welch t test PD vs HC within each set. Sex: n (%), Fisher exact test.
-H&Y: median [IQR], values outside 1-5 treated as missing. MDS-UPDRS part III total. Disease duration (external set):
+Handedness: right-handed / participants with a record, Fisher exact test. H&Y: median [IQR], values outside 1-5 treated
+as missing. MDS-UPDRS part III total. More affected upper limb (patients). Disease duration (external set):
 median [IQR]. Medication on the recording day.
 Values not carried in the analysis sets are read from analysis_sets/clinical_extra.csv. Output: output/table1.csv
 """
@@ -49,6 +50,12 @@ for set_, (fc, cc) in {"Internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "Ex
                  "p": stats.fisher_exact([[m["PD"], len(g["PD"]) - m["PD"]], [m["HC"], len(g["HC"]) - m["HC"]]]).pvalue})
     cont("height_m", "Height, cm", 100)
     cont("weight_kg", "Weight, kg")
+    # handedness: analysis-set entry, else the site record; right-handed vs any other entry, Fisher exact test
+    hand = c.arm_dominance.map(lambda v: None if pd.isna(v) or not str(v).strip() else str(v).strip().upper())
+    hand = hand.where(hand.notna(), X.arm_dominance_fill.to_numpy())
+    rh = {k: (int((hand[g[k].index] == "R").sum()), int(hand[g[k].index].notna().sum())) for k in g}
+    rows.append({"Set": set_, "Variable": "Right-handed, n / N", **{k: f"{rh[k][0]} / {rh[k][1]}" for k in g},
+                 "p": stats.fisher_exact([[rh["PD"][0], rh["PD"][1] - rh["PD"][0]], [rh["HC"][0], rh["HC"][1] - rh["HC"][0]]]).pvalue})
     hy = g["PD"].HY.dropna()
     rows.append({"Set": set_, "Variable": "Hoehn & Yahr, median [IQR]",
                  "PD": f"{hy.median():.1f} [{hy.quantile(.25):.1f}–{hy.quantile(.75):.1f}]" + (f" (n = {len(hy)})" if len(hy) < len(g["PD"]) else ""),
@@ -56,6 +63,11 @@ for set_, (fc, cc) in {"Internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "Ex
     u = g["PD"].UPDRS3.dropna()
     rows.append({"Set": set_, "Variable": "MDS-UPDRS Part III", "PD": f"{u.mean():.1f} ± {u.std():.1f}" + (f" (n = {len(u)})" if len(u) < len(g["PD"]) else ""),
                  "HC": "—", "p": np.nan})
+    # more affected upper limb by MDS-UPDRS part III item scores (S = same score on both sides)
+    ma = X.more_affected_ul.reindex(g["PD"].subject)
+    nma = int(ma.notna().sum())
+    rows.append({"Set": set_, "Variable": "More affected upper limb, left / right / symmetric, n", "HC": "—", "p": np.nan,
+                 "PD": " / ".join(str(int((ma == s).sum())) for s in "LRS") + (f" (n = {nma})" if nma < len(g["PD"]) else "")})
     dd = X.disease_duration_y.reindex(g["PD"].subject).dropna() if set_ == "External" else pd.Series(dtype=float)
     rows.append({"Set": set_, "Variable": "Disease duration, years, median [IQR]", "HC": "—", "p": np.nan,
                  "PD": f"{dd.median():.1f} [{dd.quantile(.25):.1f}–{dd.quantile(.75):.1f}]" if len(dd) else "not recorded"})

@@ -49,6 +49,8 @@ Columns of `clinical_extra.csv` (empty where not applicable):
 | `updrs3_total` | MDS-UPDRS part III total (external set; empty if not rated) |
 | `updrs3_upper`, `updrs3_lower` | MDS-UPDRS part III upper-limb subtotal (both sets) and lower-limb subtotal (internal set) |
 | `more_affected_side` | more affected upper limb, `L` or `R` (internal set; empty if symmetric or not recorded) |
+| `more_affected_ul` | more affected upper limb by MDS-UPDRS part III item scores, `L`, `R` or `S` (same on both sides) (patients, both sets) |
+| `arm_dominance_fill` | handedness (`R`, `L`, `BOTH`) used where the analysis set has none (external-site participants) |
 | `rigidity_upper`, `posture_3_13` | upper-limb rigidity (3.3, both arms) and posture (3.13) (external set) |
 | `hy_stage` | Hoehn and Yahr stage (external set) |
 | `height_fill`, `weight_kg_fill` | height and weight used where the analysis set has none (controls) |
