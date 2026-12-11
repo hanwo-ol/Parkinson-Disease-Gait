@@ -1,8 +1,9 @@
 """Figure 5: external replication.
 (a) group coefficients with 95% CI of the 14 significant upper-arm rotation features, internal vs external set
     (output/forest_armrot14.csv, external_replication.py);
-(b) external-set gait-cycle curves of arm_rot_l and arm_rot_r (strides of the primary analysis; strides with |angle| > 90 deg
-    excluded per side; participant curve = mean of strides; group mean +- 95% CI; not covariate-adjusted).
+(b) external-set gait-cycle curves of arm_rot_l and arm_rot_r (strides of the primary analysis; each arm over the gait cycle
+    of its own side, as in Figure 4; strides with |angle| > 90 deg excluded per side; participant curve = mean of strides;
+    group mean +- 95% CI; not covariate-adjusted).
 Output: output/figure5_external.png
 """
 import sys as _sys; from pathlib import Path as _P
@@ -52,11 +53,15 @@ for (sj, tr), g in ste.groupby(["subject", "trial"]):
         continue
     mm = _mot(pth)
     for _, r in g.iterrows():
-        w = mm[(mm.time >= r.t_start) & (mm.time <= r.t_end)]
-        if len(w) < 10:
-            continue
-        xx = (w.time - r.t_start) / (r.t_end - r.t_start) * 100
         for c in CHC:
+            # each arm over the gait cycle of its own side, as in Figure 4
+            t0, t1 = (r.t_start, r.t_end) if c[-1] == r.leading_side.lower() else (r.contra_t_start, r.contra_t_end)
+            if not (np.isfinite(t0) and np.isfinite(t1)):
+                continue
+            w = mm[(mm.time >= t0) & (mm.time <= t1)]
+            if len(w) < 10:
+                continue
+            xx = (w.time - t0) / (t1 - t0) * 100
             v = (w[c].to_numpy() + 180) % 360 - 180
             if np.abs(v).max() > 90:
                 continue
