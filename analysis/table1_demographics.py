@@ -1,13 +1,6 @@
-"""Table 1: participant characteristics of the analysed participants (aggregates only).
-Continuous variables: mean +- SD (n shown if missing), Welch t test PD vs HC within each set. Sex: n (%), Fisher exact test.
-Handedness: right-handed / participants with a record, Fisher exact test. H&Y: median [IQR], values outside 1-5 treated
-as missing. MDS-UPDRS part III total. More affected upper limb (patients). Disease duration (external set):
-median [IQR]. Medication on the recording day.
-Values not carried in the analysis sets are read from analysis_sets/clinical_extra.csv. Output: output/table1.csv
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -25,12 +18,11 @@ for set_, (fc, cc) in {"Internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "Ex
     c["HY"] = num(c.HY_stage).where(lambda v: v.between(1, 5))
     c["UPDRS3"] = num(c.UPDRS)
     X = pd.read_csv(CLINICAL_EXTRA_CSV).set_index("subject").reindex(c.subject)
-    if set_ == "External":   # rated MDS-UPDRS part III totals from the item sheet
+    if set_ == "External":
         c["UPDRS3"] = X.updrs3_total.to_numpy()
-    # external-site controls: empty height / weight cells filled from the site record
     for col, fill in (("height_m", X.height_fill), ("weight_kg", X.weight_kg_fill)):
         c[col] = num(c[col]).where(num(c[col]).notna() | (c.group != "Control"), fill.to_numpy())
-    h = num(c.height_m); c["height_m"] = h.where(h <= 3, h / 100)   # one entry recorded in cm
+    h = num(c.height_m); c["height_m"] = h.where(h <= 3, h / 100)
     g = {k: c[c.group == v] for k, v in (("PD", "Parkinson"), ("HC", "Control"))}
 
     def cont(col, label, scale=1.0, fmt="{:.1f}"):
@@ -50,7 +42,6 @@ for set_, (fc, cc) in {"Internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "Ex
                  "p": stats.fisher_exact([[m["PD"], len(g["PD"]) - m["PD"]], [m["HC"], len(g["HC"]) - m["HC"]]]).pvalue})
     cont("height_m", "Height, cm", 100)
     cont("weight_kg", "Weight, kg")
-    # handedness: analysis-set entry, else the site record; right-handed vs any other entry, Fisher exact test
     hand = c.arm_dominance.map(lambda v: None if pd.isna(v) or not str(v).strip() else str(v).strip().upper())
     hand = hand.where(hand.notna(), X.arm_dominance_fill.to_numpy())
     rh = {k: (int((hand[g[k].index] == "R").sum()), int(hand[g[k].index].notna().sum())) for k in g}
@@ -63,7 +54,6 @@ for set_, (fc, cc) in {"Internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "Ex
     u = g["PD"].UPDRS3.dropna()
     rows.append({"Set": set_, "Variable": "MDS-UPDRS Part III", "PD": f"{u.mean():.1f} ± {u.std():.1f}" + (f" (n = {len(u)})" if len(u) < len(g["PD"]) else ""),
                  "HC": "—", "p": np.nan})
-    # more affected upper limb by MDS-UPDRS part III item scores (S = same score on both sides)
     ma = X.more_affected_ul.reindex(g["PD"].subject)
     nma = int(ma.notna().sum())
     rows.append({"Set": set_, "Variable": "More affected upper limb, left / right / symmetric, n", "HC": "—", "p": np.nan,
@@ -72,13 +62,10 @@ for set_, (fc, cc) in {"Internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "Ex
     rows.append({"Set": set_, "Variable": "Disease duration, years, median [IQR]", "HC": "—", "p": np.nan,
                  "PD": f"{dd.median():.1f} [{dd.quantile(.25):.1f}–{dd.quantile(.75):.1f}]" if len(dd) else "not recorded"})
     if set_ == "Internal":
-        # internal: CRF item "taken before recording on the day" (O/X)
         med = g["PD"].medication.astype(str).str.strip().str.upper()
         nrec = int(med.isin(["O", "X"]).sum())
         on_txt, ledd_txt = f"{int((med == 'O').sum())} / {nrec}", "not recorded"
     else:
-        # external: anti-parkinsonian prescription active on the recording day, from medical-record review;
-        # LEDD by Tomlinson 2010 factors (levodopa IR 1, CR 0.75, amantadine 1, pramipexole 100)
         e = pd.read_csv(CLINICAL_EXTRA_CSV).set_index("subject").reindex(g["PD"].subject)
         on, l = e.on_PD_drug.astype(bool), e.LEDD_mg
         on_txt = f"{int(on.sum())} / {int(on.notna().sum())}"

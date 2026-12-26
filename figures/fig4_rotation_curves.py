@@ -1,13 +1,6 @@
-"""Figure 4: gait-cycle curves of the 14 joint angles with at least one significant feature (internal set), 5 x 3 panels.
-Strides of the primary analysis (selected trial, stride_index <= 2); strides with |angle| > 90 deg excluded per angle.
-Participant curve = mean of that participant's strides; group mean +- 95% CI of participant curves. Each angle is drawn
-over the cycle of its own side (left angles: left-foot cycle, right angles: right-foot cycle), pelvis and trunk angles over
-the left-foot cycle. Panel subtitle: number of significant features of 32.
-Output: output/figure4_rotation_curves.png
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 from pathlib import Path
 import numpy as np, pandas as pd
 import matplotlib
@@ -21,7 +14,6 @@ plt.rcParams.update({"font.family": "Arial", "axes.unicode_minus": False, "font.
                      "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": "#b9bfcc",
                      "axes.spines.top": False, "axes.spines.right": False})
 
-# ---- significant features per angle and external replication
 pl = pd.read_csv(OUT / "pooled_feature_lmm_fdr.csv").set_index("Feature")
 card = pd.read_csv(OUT / "sig42_cards.csv").set_index("Feature")
 
@@ -38,12 +30,10 @@ cnt = S.groupby("ch").agg(n=("rep", "size"), rep=("rep", "sum")).sort_values(["n
 CH = list(cnt.index)
 assert len(CH) == 14
 
-# ---- strides (internal set)
 clin = pd.read_csv(CLINICAL_INTERNAL).set_index("subject").group
 st = pd.read_csv(STRIDE_SERIES_INTERNAL)
 st = st[st.subject.isin(clin.index) & (st.stride_index <= 2)]
 
-# strides of the primary analysis (selected trial, stride_index <= 2)
 import sys as _sys
 from stride_capped_common import load_feature_clinical_pair, TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV
 _k = load_feature_clinical_pair(TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV)[0][["subject", "trial", "stride_index"]]
@@ -90,7 +80,6 @@ for (s, tr), g in st.groupby(["subject", "trial"]):
             y = np.interp(G, (w.time - t0) / (t1 - t0) * 100, v)
             strides[c][clin[s]].append(y); subj.setdefault((s, c), []).append(y)
 
-# panel order: number of significant features, ties by name
 CH_INT = list(cnt.reset_index().sort_values(["n", "ch"], ascending=[False, True]).ch)
 for show_strides, show_rep, CH, out_name in ((False, False, CH_INT, "figure4_rotation_curves.png"),):
     fig, axs = plt.subplots(5, 3, figsize=(12, 15))
@@ -111,7 +100,7 @@ for show_strides, show_rep, CH, out_name in ((False, False, CH_INT, "figure4_rot
         ax.tick_params(labelsize=8.5, length=2)
     for ax in axs[:, 0]:
         ax.set_ylabel("Angle (°)")
-    for ax in list(axs[-1, :2]) + [axs[3, 2]]:   # the last panel of column 3 is the legend
+    for ax in list(axs[-1, :2]) + [axs[3, 2]]:
         ax.set_xlabel("Gait cycle (%)")
     leg = axs.flat[-1]; leg.axis("off")
     handles = [Line2D([], [], color=PDC, lw=0.8, alpha=0.5, label="PD, single strides"),

@@ -1,10 +1,6 @@
-"""Supplementary Figure S6: ROC curves of age + sex and of age + sex + all gait features, internal set (cross-validated)
-and external set.
-Inputs: output/roc_demo_gait_preds.csv, output/roc_demo_gait.json. Output: output/figureS6_roc.png
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json
 import pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt

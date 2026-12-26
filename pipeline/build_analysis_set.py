@@ -1,20 +1,3 @@
-"""Stride outlier removal and trial selection for one analysis set (internal or external), run on that set's
-Stage 1 output.
-
-1. Outlier rule: for each joint angle (leading-leg and opposite-leg traces pooled) and each of the 101 points of the
-   time-normalized cycle, mean and SD over all strides of the set; a stride is removed if any of its traces falls
-   outside mean +/- 5 SD at any point.
-2. Remaining strides are renumbered within each trial.
-3. One trial per participant: the trial with the most remaining strides, ties to the earliest trial
-   (a trial needs at least 2 strides; otherwise the best available trial is kept and flagged as tier 2).
-   The analyses use up to the first two strides of the selected trial (lib/stride_capped_common.py, MAX_STRIDE).
-
-Usage:
-  python pipeline/build_analysis_set.py --features <gait_advanced_kinematics_features.csv>
-      --trajectories <gait_advanced_kinematics_trajectories.csv> --clinical <cleaned_clinical_crf.csv> --out <folder>
-Outputs in <folder>: features_single_trial.csv, trial_selection_report.csv, outlier_strides.csv, and the share of
-strides removed by the outlier rule in each group (printed).
-"""
 import argparse
 from pathlib import Path
 
@@ -57,7 +40,7 @@ def select_trials(df):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser()
     ap.add_argument("--features", required=True, type=Path)
     ap.add_argument("--trajectories", required=True, type=Path)
     ap.add_argument("--clinical", required=True, type=Path)

@@ -1,12 +1,6 @@
-"""Supplementary Figures S3 and S4.
-S3: Spearman correlation of the 14 significant upper-arm rotation features and eigenvalue shares (as pca14.py).
-S4: the 42 significant features, effect in the internal vs the external set (sig42_cards.csv; d = beta_group / SD of the
-participant means of the feature in the internal set, in both sets).
-Outputs: output/figureS3_pca.png, output/figureS4_external42.png
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, re, sys, warnings
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -28,7 +22,6 @@ plt.rcParams.update({"font.family": "Arial", "axes.unicode_minus": False, "font.
 INK, MUTED = "#1d2433", "#6b7385"
 ORANGE, BROWN, GREY = "#C26A1B", "#7a3d0b", "#8a93a6"
 
-# ---------------------------------------------------------------- S1: 14 arm_rot features
 F14 = pd.read_csv(OUT / "forest_armrot14.csv").Feature.tolist()
 df, cols = load_feature_clinical_pair(TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV)
 w = {pooled_feature_name(i, c, j, s): df[i].fillna(df[c]) for i, c, j, s in find_ipsi_contra_pairs(cols) if pooled_feature_name(i, c, j, s) in F14}
@@ -64,7 +57,6 @@ a2.spines[["top", "right"]].set_visible(False); a2.legend(frameon=False, loc="ce
 a2.set_title("b", loc="left", fontweight="bold", fontsize=13, pad=22)
 fig.savefig(OUT / "figureS3_pca.png", dpi=300, facecolor="white", bbox_inches="tight"); plt.close(fig)
 
-# ---------------------------------------------------------------- S3: 42 features, internal vs external
 card = pd.read_csv(OUT / "sig42_cards.csv")
 assert len(card) == 42 and card.replicated.sum() == 15
 card["ext_sd"] = card.effect_sd * card.ext_coef / card.LMM_coef_group_pooled

@@ -1,13 +1,6 @@
-"""Group coefficients with 95% CI of the 14 significant upper-arm rotation features in both sets (Figure 5a).
-
-Same model as the primary analysis, fitted in the internal and in the external set:
-value ~ group + age + C(sex) + C(leading_side), random intercept per participant, REML.
-Coefficients are checked against pooled_feature_lmm_fdr.csv (internal) and sig42_cards.csv (external).
-Output: output/forest_armrot14.csv
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import warnings
 import numpy as np
 import pandas as pd
@@ -16,9 +9,9 @@ import stride_capped_common as scc
 from pooled_wide import build_pooled_wide_df
 
 warnings.filterwarnings("ignore")
-pi, _ = build_pooled_wide_df()                       # internal set
+pi, _ = build_pooled_wide_df()
 scc.FEATURES_CSV, scc.CLINICAL_CSV = VAL_FEATURES_CSV, VAL_CLINICAL_CSV
-pe, _ = build_pooled_wide_df()                       # external set
+pe, _ = build_pooled_wide_df()
 card = pd.read_csv(OUT / "sig42_cards.csv").set_index("Feature")
 AR = [f for f in card.index if f.startswith("arm_rot")]
 

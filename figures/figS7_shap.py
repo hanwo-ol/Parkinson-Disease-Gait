@@ -1,10 +1,6 @@
-"""Supplementary Figure S7: joint-angle contributions to the classifier (shap_bodies.png from shap_decomp.py)
-with panel letters a (internal set) and b (external set).
-Output: output/figureS7_shap.png
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 

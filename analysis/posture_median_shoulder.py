@@ -1,12 +1,6 @@
-"""Shoulder posture of the median participant of each group (internal set), used to draw Figure 3.
-Same processing as posture_groupmean.py. For each group, the participant closest to the group median of upper-arm rotation
-(mean of both arms) is taken; only the shoulder coordinates are replaced, all other coordinates are the pooled mean.
-Outputs (output/posture/): HC_ and PD_median_shoulder_cycle.mot, HC_ and PD_median_shoulder_posture.mot,
-summary_median_shoulder.csv
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 from pathlib import Path
 import sys
 import numpy as np, pandas as pd
@@ -87,7 +81,6 @@ def scurve(grp, s, c):
     v = subj.get((grp, s, c)); return None if v is None else np.mean(v, axis=0)
 
 
-# common body for both groups: pooled mean over all participants (HC and PD) for every non-shoulder coordinate
 base = {}
 for c in COLS:
     if c in ("pelvis_tx", "pelvis_tz"):
@@ -95,8 +88,6 @@ for c in COLS:
     Y = np.array([np.mean(v, axis=0) for (gg, s, cc), v in subj.items() if cc == c])
     base[c] = Y.mean(0) + (TY if c == "pelvis_ty" else 0)
 
-# median subject per group: participant whose mean of left and right arm_rot (stride mean) is closest to the group median;
-# must have curves for all six shoulder coordinates
 info = {}
 for grp, lab in (("Control", "HC"), ("Parkinson", "PD")):
     ss = sorted({s for (gg, s, c) in subj if gg == grp})

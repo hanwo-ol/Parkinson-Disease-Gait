@@ -1,9 +1,3 @@
-"""Clinical table cleaning (Stage 1, step 0).
-
-Reads the per-site clinical tables, maps raw column headers to standard names, applies the group labels, required
-fields and manual exclusions, and keeps participants whose motion files exist. Sheet names, column mappings and
-site paths are read from the config file (pipeline/config/).
-"""
 import io
 import json
 import urllib.parse
@@ -18,7 +12,6 @@ from pipeline.mocap_io import resolve_site_folders, find_subject_folder, resolve
 
 
 def verify_physical_files(df, raw_root, config):
-    """Filters the clinical dataframe to only keep subjects with intact MOT and TRC files."""
     cfg = config.config
     sites_config = cfg["sites"]
     trial_names = cfg["trial_protocol"]["trial_names"]
@@ -142,10 +135,6 @@ def parse_clinical_df(source_data, filename, column_map):
 
     df.columns = [str(c).replace("\n", " ").replace("\r", " ").strip() for c in df.columns]
 
-    # Keep only the first (leftmost) match per standard name -- guards against
-    # sheets where a label like "TUG_2" recurs for an unrelated later column
-    # group and gets disambiguated by pandas as "TUG_2.1", which still
-    # contains the bare label as a substring (see parse_feasibility_df).
     rename_dict = {}
     assigned_std_names = set()
     for col in df.columns:
@@ -163,19 +152,6 @@ def parse_clinical_df(source_data, filename, column_map):
 
 
 def parse_feasibility_df(source_data, filename, header_row, column_map):
-    """Parses a site's '분석가능여부현황' (analysis-feasibility) sheet.
-
-    Unlike the demographic sheets, these identify subjects via two POSITIONAL
-    columns -- column 0 holds the site prefix as literal text (whatever short
-    code your own sheet uses, read directly rather than assumed from config,
-    since that's what the sheet itself contains) and column 1 holds the
-    subject number -- rather than one combined ID column. One of our sites'
-    sheets also has 2 extra blank/grouping header rows on top of the real
-    header (hence the per-site `header_row`
-    from config rather than a fixed value). Returns a DataFrame with a
-    reconstructed `subject` column plus the standard-named override columns
-    (TUG_1-3, 6m_1-3, ...).
-    """
     if isinstance(source_data, Path):
         df = pd.read_csv(source_data, header=header_row, encoding='utf-8-sig')
     else:
@@ -187,16 +163,6 @@ def parse_feasibility_df(source_data, filename, header_row, column_map):
     subject_num = df[num_col].astype(str).str.strip().str.replace(r"\.0$", "", regex=True)
     df["subject"] = df[site_prefix_col].astype(str).str.strip() + subject_num
 
-    # These sheets repeat the TUG_1-3/6m_1-3 labels for two unrelated later
-    # column groups (excluded-segment duration, distance-crop-confirmation
-    # timing), which pandas disambiguates as "TUG_2.1", "6m_1.2", etc. Those
-    # numeric suffixes still contain the bare label as a substring, so a plain
-    # `pat in col` match would wrongly rename all three groups to the same
-    # standard name. Keep only the first (leftmost = the actual grade column)
-    # match per standard name. The raw site-prefix/subject-number columns are
-    # also excluded here -- num_col's raw label ("피험자번호 (Sub Num)")
-    # itself matches the "subject" pattern in column_map, which would
-    # otherwise collide with the `subject` column just constructed above.
     already_consumed = {site_prefix_col, num_col}
     rename_dict = {}
     assigned_std_names = set()
@@ -216,10 +182,6 @@ def parse_feasibility_df(source_data, filename, header_row, column_map):
 
 
 def apply_feasibility_override(demographic_df, feasibility_df, override_cols):
-    """Overrides `demographic_df`'s grade columns with `feasibility_df`'s values
-    (the more up-to-date source) wherever a subject is present in the
-    feasibility sheet -- subjects absent from it keep their demographic-sheet
-    value untouched."""
     feas_indexed = feasibility_df.drop_duplicates(subset=["subject"], keep="last").set_index("subject")
     demographic_df = demographic_df.copy()
     for col in override_cols:
@@ -234,14 +196,6 @@ def apply_feasibility_override(demographic_df, feasibility_df, override_cols):
 
 
 def check_grade_file_alignment(df, config_manager):
-    """Cross-checks each subject's trial grades against whether the physical
-    .trc/.mot pair actually exists on disk, for every configured trial name --
-    catching both directions of drift: a grade of 'O'/accepted that has no
-    backing file (would silently vanish downstream), and a physical file that
-    exists for a trial NOT currently graded as usable (potentially recoverable
-    data). Returns the mismatch DataFrame and also writes it to
-    `data_prep/grade_file_alignment_report.csv`.
-    """
     from pipeline.mocap_io import resolve_site_folders, find_subject_folder, resolve_trial_filename
 
     cfg = config_manager.config

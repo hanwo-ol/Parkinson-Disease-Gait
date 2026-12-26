@@ -1,16 +1,6 @@
-"""Posture and geometry covariates (Results, Sensitivity analyses; Supplementary Table S3).
-armrot = participant mean of (arm_rot_l_mean + arm_rot_r_mean) / 2; participant-level OLS armrot ~ group + age + sex,
-with one covariate added at a time: height, mean elbow flexion, trunk flexion, trunk rotation, forward position of the
-shoulders relative to C7 (virtual markers, pelvis frame). Also: upper-arm rotation computed from the virtual markers as
-the outcome, and the internal set without the controls recorded at the external-set site.
-Post hoc: mean sagittal range of motion of the upper arm (arm_flex_rom, mean of left and right) added as a covariate and
-its Spearman correlation with armrot over all participants; group differences in trunk flexion and in the forward
-position of the shoulders (OLS covariate ~ group + age + sex).
-Output: output/sens_geom.json (aggregates only)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -29,7 +19,7 @@ FEATS = ["arm_rot_l_mean", "arm_rot_r_mean", "elbow_flex_l_mean", "elbow_flex_r_
 STRIDES = pd.concat([pd.read_csv(STRIDE_SERIES_INTERNAL),
                      pd.read_csv(STRIDE_SERIES_EXTERNAL)])
 STRIDES = STRIDES[STRIDES.stride_index <= 2]
-HEIGHT_FILL = pd.read_csv(CLINICAL_EXTRA_CSV).set_index("subject").height_fill   # external-site controls
+HEIGHT_FILL = pd.read_csv(CLINICAL_EXTRA_CSV).set_index("subject").height_fill
 
 
 def site_dir(s):
@@ -46,7 +36,6 @@ def read_trc(p):
 
 
 def marker_rot(M, side):
-    """Same definition as the original sign check: epicondyle axis in the trunk frame; + = lateral epicondyle forward = internal."""
     up = unit(M["Neck"] - M["midHip"])
     right = M["RShoulder"] - M["LShoulder"]; right = unit(right - dot(right, up)[:, None] * up)
     fwd = np.cross(up, right)
@@ -59,7 +48,6 @@ def marker_rot(M, side):
 
 
 def c7_shoulder_ap(M):
-    """(mean shoulder marker − C7) on the pelvis forward axis (ASIS/PSIS frame, as in A7), mm; larger = shoulders further forward."""
     p_r = unit(M["r.ASIS_study"] - M["L.ASIS_study"])
     asis = (M["r.ASIS_study"] + M["L.ASIS_study"]) / 2
     p_f = asis - (M["r.PSIS_study"] + M["L.PSIS_study"]) / 2; p_f = unit(p_f - dot(p_f, p_r)[:, None] * p_r)
@@ -118,7 +106,6 @@ for name, (fc, cc) in {"internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "ex
         R[f"+{cov}"] = ols(t, "armrot", cov)
     R["mk_rot"] = ols(t, "mk_rot")
     R["corr_armrot_mkrot"] = float(t[["armrot", "mk_rot"]].corr().iloc[0, 1])
-    # post hoc
     R["+arm_flex_rom"] = ols(t, "armrot", "arm_flex_rom")
     rho, p = stats.spearmanr(t.armrot, t.arm_flex_rom, nan_policy="omit")
     R["spearman_armrot_armflexrom"] = {"rho": float(rho), "p": float(p)}

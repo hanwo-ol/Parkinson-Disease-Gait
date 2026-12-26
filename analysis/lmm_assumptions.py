@@ -1,16 +1,6 @@
-"""Assumption checks for the group mixed models (Methods, Primary analysis; Supplementary Table S2).
-For the 42 significant features, the primary model is refitted in the internal and the external set:
-  - check of beta_group against effect_rank.csv (internal)
-  - residual normality: skewness, excess kurtosis, Shapiro-Wilk on conditional residuals
-  - random-intercept normality: Shapiro-Wilk on the predicted participant intercepts
-  - residual SD ratio PD / HC
-  - ordinary least squares with participant-clustered robust standard errors: P of the group term
-Also, for the participant-level model of upper-arm rotation (mean of both arms ~ group + age + sex): residual normality,
-Breusch-Pagan test and HC3 robust P. Aggregates only.
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import os
 os.environ.setdefault("OMP_NUM_THREADS", "3")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "3")
@@ -74,7 +64,6 @@ S = {k: summ(v) for k, v in d.groupby("set")}
 armrot = d[d.feature.isin(["arm_rot_l_mean", "arm_rot_r_mean"])][["set", "feature", "beta", "z", "p", "skew", "exkurt", "sw_p_resid", "sd_ratio_pd_hc", "p_cluster_ols"]]
 S["arm_rot_mean_rows"] = armrot.round(4).to_dict(orient="records")
 
-# participant-level base OLS (both-arm mean rotation ~ group + age + sex)
 for name, (fc, cc) in {"internal": (TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV), "external": (VAL_FEATURES_CSV, VAL_CLINICAL_CSV)}.items():
     df, cols = load_feature_clinical_pair(fc, cc)
     pairs = {pooled_feature_name(i, c, j, s): (i, c) for i, c, j, s in find_ipsi_contra_pairs(cols)}

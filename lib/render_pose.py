@@ -1,17 +1,6 @@
-"""Off-screen render of HC and PD upper-arm posture on one OpenSim model (LaiUhlrich2022, one scaled copy for both groups).
-
-Pose: every coordinate is the common body (pooled mean of all participants, from the *_median_shoulder_posture.mot base), and only
-the shoulder coordinates (arm_flex, arm_add, arm_rot; left and right) differ between HC and PD:
-  mean   = group mean over participants (*_mean_posture.mot)
-  median = participant closest to the group median of the L+R arm_rot mean (*_median_shoulder_posture.mot)
-elbow: "actual" = pooled mean elbow flexion; "90" = elbow flexion fixed at 90 deg (visualization only).
-
-Geometry and transforms come from the model; the camera is orthographic (no perspective). Output: output/<set>_<elbow>_<view>.png
-Run with the venv of this folder: .venv\\Scripts\\python render_pose.py
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 from pathlib import Path
 import sys
 import numpy as np
@@ -19,8 +8,8 @@ import pandas as pd
 import pyopensim as osim
 import pyvista as pv
 
-MODEL = MODEL  # [paths.py]
-GEOM = GEOM  # [paths.py]
+MODEL = MODEL
+GEOM = GEOM
 SHOULDER = ["arm_flex_l", "arm_add_l", "arm_rot_l", "arm_flex_r", "arm_add_r", "arm_rot_r"]
 ARM_BODIES = ("humerus", "ulna", "radius", "hand")
 HC_COL, PD_COL, BODY_COL = "#2f6f8f", "#c26a1b", "#c9ced6"
@@ -70,7 +59,6 @@ CACHE = {}
 
 
 def place(p):
-    """Set the pose and return [(body name, world-space PolyData)]."""
     for c, co in coords.items():
         base = c.replace("_beta", "")
         if base not in p.index:

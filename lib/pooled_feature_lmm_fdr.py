@@ -1,13 +1,6 @@
-"""Primary analysis: one linear mixed model per pooled feature (896), Benjamini-Hochberg FDR over all 896.
-
-A pooled feature takes, in each stride, the value computed from the leading-leg stride or, if that is absent, from the
-opposite leg's own cycle (stride_capped_common.find_ipsi_contra_pairs); leading side enters the model as a covariate.
-    value ~ group + age + C(sex) + C(leading_side), random intercept per participant, REML; Wald z test for group.
-Output: output/pooled_feature_lmm_fdr.csv (one row per pooled feature), output/pooled_run_summary.txt
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import warnings
 
 import numpy as np
@@ -22,11 +15,8 @@ COVARIATES_FORMULA = "target_binary + age + C(sex) + C(leading_side)"
 
 
 def pooled_feature_name(ipsi_col, contra_col, joint, side):
-    """Column name without the leading-leg / opposite-leg tag."""
     if side == "midline":
-        # e.g. pelvis_tilt_L_cycle_min / pelvis_tilt_R_cycle_min -> pelvis_tilt_cycle_min
         return ipsi_col.replace("_L_cycle_", "_cycle_")
-    # e.g. ankle_angle_l_ipsi_time_delay_s -> ankle_angle_l_time_delay_s
     return ipsi_col.replace(f"_{side}_ipsi_", f"_{side}_")
 
 

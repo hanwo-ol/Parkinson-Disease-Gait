@@ -1,14 +1,6 @@
-"""Group-mean OpenSim motions of the internal set, used to draw Figure 3 (aggregates only).
-Strides as in the primary analysis (selected trial, stride_index <= 2). Every coordinate over the left-foot cycle, so that
-the whole body is in phase; each stride time-normalised to 101 points; angles wrapped to +-180 deg and strides with
-|angle| > 90 deg excluded per coordinate; pelvis_rotation centred on its stride mean, pelvis_tx and pelvis_tz set to 0,
-pelvis_ty centred. Participant curve = mean of that participant's strides; group curve = mean of participant curves.
-Outputs (output/posture/): HC_mean_cycle.mot, PD_mean_cycle.mot (one cycle, pooled mean stride time);
-HC_mean_posture.mot, PD_mean_posture.mot (cycle mean of each coordinate); summary.csv (group means and n)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 from pathlib import Path
 import sys
 import numpy as np, pandas as pd

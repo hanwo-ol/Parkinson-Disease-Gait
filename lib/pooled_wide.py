@@ -1,5 +1,3 @@
-"""Stride-level table of the 896 pooled features (leading-leg value, otherwise the opposite-leg value of the same
-physical side) with group, age, sex and leading side. The set is the one stride_capped_common.FEATURES_CSV points to."""
 import pandas as pd
 
 from stride_capped_common import load_stride_capped

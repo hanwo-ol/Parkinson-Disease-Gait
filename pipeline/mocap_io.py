@@ -1,6 +1,3 @@
-"""OpenCap .trc/.mot reading, site and file lookup, and gait-event helpers.
-Site folders, file-name templates and thresholds are read from the config file (pipeline/config/).
-"""
 import io
 import math
 import re
@@ -11,9 +8,6 @@ import pandas as pd
 
 
 def normalize_id(subject_id):
-    """Normalizes subject IDs to handle zero padding and formatting discrepancies.
-    e.g. 'SITE001' -> 'site1', 'SITE1' -> 'site1', 'SITEA01_1' -> 'sitea1_1'
-    """
     s = str(subject_id).strip().lower()
     match = re.match(r'([a-z]+)(\d+)(.*)', s)
     if not match:
@@ -34,8 +28,6 @@ def normalize_id(subject_id):
 
 
 def parse_trc_cols_and_data(trc_path):
-    """Parses an OpenCap/OpenSim .trc marker-trajectory file into a wide
-    (Frame, Time, marker1_X, marker1_Y, marker1_Z, ...) DataFrame."""
     try:
         with open(trc_path, 'r', encoding='utf-8', errors='ignore') as f:
             lines = f.readlines()
@@ -76,8 +68,6 @@ def parse_trc_cols_and_data(trc_path):
 
 
 def parse_mot_data(mot_path):
-    """Parses an OpenSim inverse-kinematics .mot file (joint angles) into a
-    long-format (time, <joint columns>) DataFrame."""
     try:
         with open(mot_path, 'r') as f:
             lines = f.readlines()
@@ -147,14 +137,6 @@ def estimate_floor_y_stance(heel_xyz, toe_xyz, rate):
 
 
 def resolve_trial_filename(template, trial_name):
-    """Resolves a site's filename template for a given trial name (e.g. '6m_2').
-
-    Supports plain `{trial_name}` passthrough (most sites: `6m_2.trc`) and,
-    for sites whose raw files are numbered independently of the trial name
-    (some sites: `Walking_{n}.trc` / `Walking_{n+3}.mot`, a fixed +3 offset between
-    the .trc and .mot indices), `{trial_idx}` / `{trial_idx_plus3}` extracted
-    from the trailing digits of `trial_name`.
-    """
     m = re.search(r"(\d+)$", trial_name)
     trial_idx = m.group(1) if m else trial_name
     trial_idx_plus3 = str(int(trial_idx) + 3) if trial_idx.isdigit() else trial_idx
@@ -162,8 +144,6 @@ def resolve_trial_filename(template, trial_name):
 
 
 def resolve_site_folders(sites_config, raw_root):
-    """Scans every configured site's directory once and returns
-    {normalized_subject_id: (site_name, folder_path)}."""
     raw_root = Path(raw_root)
     actual_folders = {}
     for site in sites_config:
@@ -185,13 +165,6 @@ def find_subject_folder(subject_id, actual_folders):
 
 
 def load_all_active_trials_with_toe(config, cleaned_crf_df=None):
-    """Loads every trial graded at the strict stride-extraction grade (config's
-    `trial_protocol.stride_extraction_grades`, e.g. "O" only -- NOT the more
-    lenient `accepted_grades` used for subject-level cohort inclusion in
-    stage0) for every subject in the cleaned clinical CRF, parsing its .trc
-    marker file and locating the heel/toe/mid-hip marker columns needed for
-    gait-event detection.
-    """
     cfg = config.config
     raw_root = Path(cfg["paths"]["raw_root"])
     out_root = Path(cfg["paths"]["out_root"])
@@ -257,9 +230,6 @@ def load_all_active_trials_with_toe(config, cleaned_crf_df=None):
 
 
 def find_mot_path(subject, trial_name, actual_folders, sites_by_name):
-    """Resolves the .mot (OpenSim IK) file path for a subject/trial using the
-    same site-config templates as the .trc lookup above.
-    """
     hit = find_subject_folder(subject, actual_folders)
     if not hit:
         return None

@@ -1,11 +1,6 @@
-"""The 42 significant features of the internal set (Table 2 and the full-model supplementary table).
-Primary model; group coefficients are checked against pooled_feature_lmm_fdr.csv before anything is written.
-PD and HC columns: mean (SD) of participant means. |d| = |beta_group| / SD of the feature across all strides.
-Outputs: output/table2_sig42.csv, output/supp_table_sig42_full.csv
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import sys, warnings
 from pathlib import Path
 import numpy as np, pandas as pd

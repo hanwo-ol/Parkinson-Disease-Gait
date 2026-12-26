@@ -1,12 +1,6 @@
-"""External controls left out one at a time (post hoc; Methods, Supplementary Table S3 note).
-The mixed model of the feature screen for arm_rot_l_mean and arm_rot_r_mean in the external set, refitted once without
-each external control (patients unchanged). Reports the full-sample estimate, the range of the group coefficient and
-the largest P value.
-Output: output/loo_external_controls.json (aggregates only)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, warnings
 import pandas as pd
 import statsmodels.formula.api as smf

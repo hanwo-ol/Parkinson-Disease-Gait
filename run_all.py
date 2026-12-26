@@ -1,32 +1,21 @@
-"""Run every step that produces the numbers and figures of the paper, in dependency order.
-
-    python run_all.py                 # all steps
-    python run_all.py --check-inputs  # only check that the input files are in place
-    python run_all.py --from sens_geom
-
-Stage 1 (OpenCap motion files -> stride features) is run separately: see pipeline/ and README.md.
-"""
 import argparse, subprocess, sys, time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
-import paths  # noqa: E402
+import paths
 
 STEPS = [
-    # group differences (896 features)
     "analysis/lmm_896.py",
     "analysis/age_sensitivity.py",
     "analysis/effect_rank.py",
     "analysis/table1_demographics.py",
     "analysis/sig42_tables.py",
     "analysis/armrot_lmm_coef.py",
-    # external replication
     "analysis/external_summary.py",
     "analysis/external_replication.py",
     "analysis/pca14.py",
     "analysis/armrot_descriptive.py",
-    # sensitivity, consistency, clinical
     "analysis/speed.py",
     "analysis/sens_geom.py",
     "analysis/loo_external_controls.py",
@@ -34,15 +23,12 @@ STEPS = [
     "analysis/reliability.py",
     "analysis/clinical_link_base.py",
     "analysis/clinical_link.py",
-    # classification (secondary)
     "analysis/roc_demo_gait.py",
     "analysis/shap_detail.py",
     "analysis/shap_decomp.py",
-    # checks reported in Methods
     "analysis/sign_check_base.py",
     "analysis/sign_check.py",
     "analysis/lmm_assumptions.py",
-    # figures
     "analysis/posture_groupmean.py",
     "analysis/posture_median_shoulder.py",
     "figures/fig2_body_map.py",

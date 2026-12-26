@@ -1,11 +1,6 @@
-"""Figure 2: PD - HC differences by joint angle, internal set, on two body diagrams.
-(a) number of significant features (q < 0.05) among the 32 features of each angle;
-(b) largest |d| among the angle's 32 features, d = beta_group / SD of the feature across all strides.
-Outputs: output/figure2_body_map.png, output/fig2_body_maxd.csv
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import re
 from pathlib import Path
 import pandas as pd
@@ -41,7 +36,7 @@ pd.DataFrame({"max_abs_d": mx.round(3), "feature": arg, "n_sig": tot}).to_csv(OU
 cmap = LinearSegmentedColormap.from_list("n", [(0, "#f4f5f8"), (0.2, "#fbd9b4"), (1, "#a24b08")])
 norm = Normalize(0, 10)
 cmapD = LinearSegmentedColormap.from_list("d", [(0, "#f4f5f8"), (0.3, "#d9c7e0"), (1, "#5b2a6e")])
-normD = Normalize(0.5, 1.0)   # colour starts at 0.5: max of 32 noisy |d| is ~0.5 even without a group difference
+normD = Normalize(0.5, 1.0)
 fig, (axA, axB) = plt.subplots(1, 2, figsize=(15, 8.0))
 draw_body(axA, {c: cmap(norm(tot[c])) for c in ROWS}, {c: f"{c}  {tot[c]}/32" for c in ROWS}, {c: tot[c] == 0 for c in ROWS},
           title="a  FDR-significant features (of 32 per angle)", untangle_labels=True, r=R * 0.7,
@@ -51,7 +46,7 @@ draw_body(axB, {c: cmapD(normD(mx[c])) for c in ROWS}, {c: f"{c}  {mx[c]:.2f}" f
           swap=[("pelvis_tilt", "hip_rotation_r")])
 for ax_, cm_, nm_, ticks, lab in ((axA, cmap, norm, [0, 2, 4, 6, 8, 10], "Number of FDR-significant features"),
                                    (axB, cmapD, normD, [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "Largest |d|")):
-    ax_.apply_aspect(); bb = ax_.get_position()   # actual body box after equal aspect, so the colour bar sits just under it
+    ax_.apply_aspect(); bb = ax_.get_position()
     cax = fig.add_axes([bb.x0 + bb.width * 0.2, bb.y0 - 0.045, bb.width * 0.6, 0.018])
     cb = fig.colorbar(ScalarMappable(norm=nm_, cmap=cm_), cax=cax, orientation="horizontal", ticks=ticks)
     cb.outline.set_visible(False); cb.ax.tick_params(labelsize=9, length=0)

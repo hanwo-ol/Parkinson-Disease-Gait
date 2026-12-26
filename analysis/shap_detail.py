@@ -1,15 +1,6 @@
-"""Linear SHAP values, per participant, of the logistic regression with all gait features, age and sex.
-
-Model as the "demo_gait" model of roc_demo_gait.py (same columns and order; median imputation, standardisation, clip +-10,
-L2 logistic regression, 5-fold GroupKFold by participant). For a linear model, phi = coefficient x (z - mean z of the
-training fold). Internal set: out-of-fold phi; external set: mean phi of the five fold models.
-phi of the two columns of a pooled feature (leading-leg and opposite-leg stride) are summed; values are averaged per participant.
-Only the gait features are written; the PD - HC difference in the age and sex contributions is printed.
-Outputs: output/shap_phi_internal.csv, output/shap_phi_external.csv (participant x 896 pooled features, plus group y)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import warnings
 import numpy as np
 import pandas as pd
@@ -27,7 +18,7 @@ for c in valid:
     if c not in dva:
         dva[c] = np.nan
 D, Dv = (np.c_[d["age"].to_numpy(float), (d["sex"] == "M").to_numpy(float)] for d in (dtr, dva))
-X, Xv = np.c_[dtr[valid].to_numpy(float), D], np.c_[dva[valid].to_numpy(float), Dv]  # gait columns, then age and sex (as in roc_demo_gait.py)
+X, Xv = np.c_[dtr[valid].to_numpy(float), D], np.c_[dva[valid].to_numpy(float), Dv]
 y, yv = dtr.target_binary.to_numpy(), dva.target_binary.to_numpy()
 s, sv = dtr.subject.to_numpy(), dva.subject.to_numpy()
 pl = pd.read_csv(OUT / "pooled_feature_lmm_fdr.csv")

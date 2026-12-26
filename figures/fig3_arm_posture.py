@@ -1,10 +1,6 @@
-"""Figure 3: group-mean upper-arm posture (HC and PD overlaid on one OpenSim body; orthographic, same scale in all panels).
-a front and b left side, pooled mean elbow flexion; c top view with the elbow fixed at 90 deg (for display only).
-Inputs: output/posture/ (posture_groupmean.py, posture_median_shoulder.py). Output: output/figure3_arm_posture.png
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import numpy as np
 import pyvista as pv
 import matplotlib
@@ -13,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 import render_pose as R
 
-PPM = 1300 / (2 * 0.56)   # pixels per metre
+PPM = 1300 / (2 * 0.56)
 
 
 def shot(elbow, center, pos, up, size, arm_filter=None):

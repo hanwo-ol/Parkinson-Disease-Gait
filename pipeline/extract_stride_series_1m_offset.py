@@ -1,12 +1,3 @@
-"""Stride segmentation from the OpenCap marker trajectories (.trc).
-
-Heel strikes and toe-off proxies are detected for each leg; a stride is one heel strike to the next of the leg
-that touches down first in the trial (fixed per trial). Each stride also carries the opposite leg's own next
-complete cycle (contra window). Strides are kept within the analysed walkway section, which starts
-`trial_protocol.crop_start_offset_m` (1 m) after the start of the recording; definitions in STRIDE_DEFINITION.md.
-  Input:  <out_root>/data_prep/cleaned_clinical_crf.csv (stage0)
-  Output: <out_root>/gait_stride_series.csv
-"""
 from pathlib import Path
 
 import numpy as np
@@ -54,7 +45,6 @@ def extract_stride_series(trial_data, gait_cfg, crop_distance_m, start_offset_m)
     pelvis_f = project_horizontal(midhip_xyz, forward_axis)
     p_start = float(np.nanmedian(pelvis_f[:5]))
 
-    # --- only these two blocks differ from extract_stride_series.py ---
     start_target_idx = np.where(pelvis_f >= p_start + start_offset_m)[0]
     if start_offset_m > 0 and len(start_target_idx) == 0:
         return []
@@ -62,7 +52,6 @@ def extract_stride_series(trial_data, gait_cfg, crop_distance_m, start_offset_m)
 
     end_target_idx = np.where(pelvis_f >= p_start + start_offset_m + crop_distance_m)[0]
     t_end = float(time[int(end_target_idx[0])]) if len(end_target_idx) > 0 else float(time[-1])
-    # --- end of divergence ---
 
     L_f = project_horizontal(L_heel_xyz, forward_axis) - pelvis_f
     R_f = project_horizontal(R_heel_xyz, forward_axis) - pelvis_f

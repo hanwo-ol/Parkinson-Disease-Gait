@@ -1,15 +1,6 @@
-"""Supplementary Figures S1 and S2, from one control participant and stride of the internal set
-(analysis_sets/figure_example.json; stride 1).
-S1: the 28 joint angles over one stride (4 x 7 panels). Each angle uses the window of the feature extraction: left angles
-the leading (left) cycle, right angles the paired opposite-leg cycle, pelvis and trunk angles the leading cycle; dashed
-line = toe-off of that cycle.
-S2: how the 32 features of one angle (arm_rot_l) come from one stride: angle over the stride (17); velocity, acceleration
-and jerk (6); spectrum and autocorrelation (5); phase portrait (4).
-Outputs: output/figureS1_angles.png, output/figureS2_features.png
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 from pathlib import Path
 import numpy as np, pandas as pd
 import matplotlib
@@ -39,7 +30,6 @@ lead = s.leading_side.lower()
 
 
 def window(col):
-    """(time, angle, toe-off time, t_start, t_end) of the cycle the extraction uses for this angle."""
     contra = col[-2:] in ("_l", "_r") and col[-1] != lead
     t0, t1, sw = (s.contra_t_start, s.contra_t_end, s.contra_swing_time_s) if contra else (s.t_start, s.t_end, s.swing_time_s)
     w = mot[(mot.time >= t0) & (mot.time <= t1)]
@@ -57,7 +47,6 @@ GRIDPOS.update({"lumbar_extension": (0, 5), "lumbar_bending": (1, 5), "lumbar_ro
                 "pelvis_list": (2, 6), "pelvis_rotation": (3, 6)})
 assert len(GRIDPOS) == 28 and len(set(GRIDPOS.values())) == 28
 
-# ---------------------------------------------------------------- S-a: 28 angles, 4 x 7
 fig, axs = plt.subplots(4, 7, figsize=(15, 7.6), sharex=True)
 for col, (r, c) in GRIDPOS.items():
     ax = axs[r, c]
@@ -76,7 +65,6 @@ fig.tight_layout(h_pad=0.9, w_pad=0.6)
 fig.savefig(OUT / "figureS1_angles.png", dpi=300, facecolor="white")
 plt.close(fig)
 
-# ---------------------------------------------------------------- S-b: 32 features of arm_rot_l from one stride, 4 graphs
 COL = "arm_rot_l"
 t, y, to, t0, t1 = window(COL)
 N = len(y); dt = np.mean(np.diff(t)); x = (t - t0) / (t1 - t0) * 100; xto = (to - t0) / (t1 - t0) * 100
@@ -96,7 +84,6 @@ def style(ax):
     ax.spines[["top", "right"]].set_visible(False); ax.grid(color=GRID, lw=0.5); ax.tick_params(labelsize=8, length=2)
 
 
-# (1) angle over the stride: amplitude 6, phase-specific 8, timing 3
 ax = fig.add_subplot(outer[0]); head(outer[0], "a", "Angle", 17); style(ax)
 ax.axvspan(0, xto, color=BLUE, alpha=0.07, lw=0); ax.axvspan(xto, 100, color=ACC, alpha=0.07, lw=0)
 ax.text(xto / 2, 1.01, "stance", transform=ax.get_xaxis_transform(), ha="center", fontsize=8, color=BLUE)
@@ -114,7 +101,6 @@ ax.annotate("time to min", xy=(x[imn], y[imn]), xytext=(x[imn], y.min() - 0.2 * 
 ax.set_ylim(y.min() - 0.3 * np.ptp(y), y.max() + 0.25 * np.ptp(y)); ax.set_xlim(0, 100)
 ax.set_xlabel("Gait cycle (%)", fontsize=8.5); ax.set_ylabel("arm_rot_l (°)", fontsize=8.5)
 
-# (2) derivatives: velocity 2, acceleration 1, jerk 2, extrema 1
 sub = outer[1].subgridspec(3, 1, hspace=0.15)
 head(outer[1], "b", "Derivatives", 6)
 for k, (v, lab, col_) in enumerate(((vel, "velocity (°/s)", INK), (acc, "acceleration (°/s²)", INK), (jerk, "jerk (°/s³)", INK))):
@@ -133,7 +119,6 @@ for k, (v, lab, col_) in enumerate(((vel, "velocity (°/s)", INK), (acc, "accele
     else:
         ax.set_xlabel("Gait cycle (%)", fontsize=8.5)
 
-# (3) spectrum (4) + autocorrelation (1)
 sub = outer[2].subgridspec(2, 1, hspace=0.55)
 head(outer[2], "c", "Spectrum and autocorrelation", 5)
 ax = fig.add_subplot(sub[0]); style(ax)
@@ -150,7 +135,6 @@ ax.plot(lag, ac, color=INK, lw=1.4); ax.axhline(0, color="#b9bfcc", lw=0.7)
 ax.plot(lag[N // 2], ac[N // 2], "o", color=ACC, ms=4); ax.axvline(50, color=ACC, lw=0.8, ls="--")
 ax.set_xlim(0, 100); ax.set_xlabel("Lag (% of stride)", fontsize=8); ax.set_ylabel("autocorr.", fontsize=8)
 
-# (4) phase plot: orbit area, eccentricity, asymmetry + lyap_r
 ax = fig.add_subplot(outer[3]); head(outer[3], "d", "Phase plot", 4); style(ax)
 y_c, v_c = y - y.mean(), vel - vel.mean(); h = N // 2
 ax.plot(y_c[:h + 1], v_c[:h + 1], color=INK, lw=1.6, label="first half")

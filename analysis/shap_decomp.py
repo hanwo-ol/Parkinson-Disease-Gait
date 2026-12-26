@@ -1,12 +1,6 @@
-"""Contributions of the 28 joint angles to the PD - HC difference in predicted log-odds from gait (Supplementary Figure S7).
-For each angle the linear SHAP values of its 32 features (shap_detail.py) are summed per participant; contribution =
-mean(PD) - mean(HC) of that sum, and the contributions of the 28 angles add up to the total. 95% CI: participant bootstrap
-stratified by group (B = 2,000), model fixed.
-Outputs: output/shap_decomp.csv, output/shap_decomp.json, output/shap_bodies.png (drawn into Supplementary Figure S7)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json
 from pathlib import Path
 import numpy as np, pandas as pd

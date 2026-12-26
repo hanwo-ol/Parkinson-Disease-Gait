@@ -1,16 +1,6 @@
-"""Shared loaders for the analysis sets.
-
-Unit of observation: one stride; up to the first two strides (stride_index <= MAX_STRIDE) of the one trial selected per
-participant (pipeline/build_analysis_set.py). The metatarsophalangeal angle (mtp_angle) is not analysed: the pipeline
-configuration excludes it, and its traces are constant zero in OpenCap output.
-
-Feature columns come in two versions per physical side: computed from the leading-leg stride (`_ipsi_`, midline `_L_cycle_`)
-or from the opposite leg's own cycle (`_contra_`, midline `_R_cycle_`); in each stride only one of the two is present.
-find_ipsi_contra_pairs() lists these pairs; a pooled feature takes whichever value is present (pooled_feature_lmm_fdr.py).
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import re
 import warnings
 
@@ -30,13 +20,11 @@ JOINT_PREFIXES = [
     "pelvis_list", "pelvis_rotation", "pelvis_tilt",
 ]
 JOINT_PREFIXES_SORTED = sorted(JOINT_PREFIXES, key=len, reverse=True)
-# pelvis and trunk angles are single channels: their _L_/_R_ token marks the leg whose cycle defines the window
 MIDLINE_JOINTS = {"lumbar_bending", "lumbar_extension", "lumbar_rotation", "pelvis_list", "pelvis_rotation", "pelvis_tilt"}
 META_COLS = ["subject", "trial", "group", "stride_index", "Prog", "leading_side", "trial_selection_tier"]
 
 
 def assign_joint(feature_name):
-    """Joint type of a feature column (left and right together)."""
     for prefix in JOINT_PREFIXES_SORTED:
         if feature_name.startswith(prefix):
             return prefix
@@ -44,7 +32,6 @@ def assign_joint(feature_name):
 
 
 def assign_channel(feature_name):
-    """One of the 28 joint-angle channels (left and right separate for bilateral joints)."""
     for prefix in JOINT_PREFIXES_SORTED:
         if feature_name.startswith(prefix):
             if prefix in MIDLINE_JOINTS:
@@ -56,7 +43,6 @@ def assign_channel(feature_name):
 
 
 def load_feature_clinical_pair(features_csv, clinical_csv):
-    """Strides (stride_index <= MAX_STRIDE) of one analysis set joined to group, age and sex; returns (df, feature columns)."""
     df_feat = pd.read_csv(features_csv).replace([np.inf, -np.inf], np.nan)
     df_feat = df_feat[df_feat["stride_index"] <= MAX_STRIDE].copy()
     df_clin = pd.read_csv(clinical_csv)
@@ -67,7 +53,6 @@ def load_feature_clinical_pair(features_csv, clinical_csv):
 
 
 def load_stride_capped():
-    """Strides of the set that FEATURES_CSV / CLINICAL_CSV point to (internal set by default); returns (df, non-empty feature columns)."""
     df_feat = pd.read_csv(FEATURES_CSV).replace([np.inf, -np.inf], np.nan)
     df_feat = df_feat[df_feat["stride_index"] <= MAX_STRIDE].copy()
     df_clin = pd.read_csv(CLINICAL_CSV)
@@ -80,7 +65,6 @@ def load_stride_capped():
 
 
 def find_ipsi_contra_pairs(valid_cols):
-    """(leading-leg column, opposite-leg column, joint, side) for every feature present in both versions."""
     pairs = []
     for col in valid_cols:
         m = re.match(r"^(.+?)_(l|r)_ipsi_(.+)$", col)
@@ -100,7 +84,6 @@ def find_ipsi_contra_pairs(valid_cols):
 
 
 def lmm_group_test(df, feature, predictor="target_binary", covariates=None, subset=None):
-    """Linear mixed model feature ~ predictor + covariates + (1 | subject), REML; None if it cannot be fitted."""
     covariates = covariates or []
     data = df if subset is None else df[subset]
     sub = data[["subject", predictor, feature] + covariates].dropna()

@@ -1,11 +1,6 @@
-"""Redundancy of the 14 significant upper-arm rotation features (internal set; Supplementary Figure S3).
-Spearman correlation of participant means; eigenvalue shares of the correlation matrix; mean correlation within the left
-arm, within the right arm and between arms; the same after removing the group difference (ranks centred within PD and HC).
-Output: output/pca14.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json
 import numpy as np, pandas as pd
 

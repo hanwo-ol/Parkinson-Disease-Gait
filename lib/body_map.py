@@ -1,9 +1,6 @@
-"""Shared body diagram (viewed from behind; subject's right = figure right) for Figure 2 and Figure 5b.
-One circle per angle (28); labels in two columns with leader lines. Used for Figure 2 and Supplementary Figure S7.
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import numpy as np, pandas as pd
 import matplotlib.pyplot as plt
 
@@ -53,7 +50,6 @@ def _hits(a, b, ctr, r=R):
 
 
 def channels(P, col, r):
-    """Midline dots of one column: a free height (channel) for the horizontal run of the leader, clear of the side dots."""
     side = P[(P.col == col) & (P.x * col > 0.4)]
     blocked = [(q.y - r - 0.04, q.y + r + 0.04) for q in side.itertuples()]
     grid = np.round(np.arange(-0.2, 9.6, 0.01), 2); used = []; out = {}
@@ -64,7 +60,6 @@ def channels(P, col, r):
 
 
 def leader(P, c, col, y, ch, r):
-    """Points of one leader line: straight for side dots; for midline dots, out to the channel, across, then to the label."""
     p = P.loc[c]; a = (p.x + col * r * 0.95, p.y); z = (col * COL_X - col * 0.12, y)
     if c not in ch:
         return [a, z]
@@ -72,8 +67,6 @@ def leader(P, c, col, y, ch, r):
 
 
 def untangle(sub, col, slots, allP, ch, r=R):
-    """Assign label slots (y) to the dots of one column so that leader lines cross each other and other dots as little as
-    possible; starts from the height order and keeps adjacent swaps that lower the count."""
     names = list(sub.index[np.argsort(-sub.y.to_numpy(), kind="stable")]); ys = sorted(slots, reverse=True)
 
     def cost(order):
@@ -95,10 +88,6 @@ def untangle(sub, col, slots, allP, ch, r=R):
 
 
 def draw_body(ax, fill, label, muted, open_=None, title=None, fs=9.5, untangle_labels=False, r=R, swap=()):
-    """fill/label/muted: dicts over ROWS. open_: angles drawn as open circles (fill shown as outline).
-    untangle_labels: midline leaders routed through free heights and labels reordered within each column to reduce
-    crossing leader lines. r: dot radius.
-    swap: pairs of angles whose label positions are exchanged after untangling."""
     open_ = open_ or set()
     for a, b in BONES:
         ax.plot(*zip(J[a], J[b]), color=BONE, lw=5, solid_capstyle="round", zorder=1)
@@ -118,7 +107,7 @@ def draw_body(ax, fill, label, muted, open_=None, title=None, fs=9.5, untangle_l
         for a, b in swap:
             if a in slot and b in slot:
                 slot[a], slot[b] = slot[b], slot[a]
-                for m in (a, b):   # a swapped midline leader runs across midway between the two swapped labels
+                for m in (a, b):
                     if m in ch:
                         ch[m] = (slot[a] + slot[b]) / 2
         for c, p in sub.iterrows():

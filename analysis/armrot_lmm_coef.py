@@ -1,11 +1,6 @@
-"""Full mixed-model coefficient table for mean upper-arm rotation, left and right (internal set; Supplementary Table S2).
-Primary model (feature ~ group + age + C(sex) + C(leading_side) + (1 | subject), REML); every fixed effect with 95% CI
-and P, variance components and intraclass correlation.
-Outputs: output/table2_lmm_coef.csv, output/table2_lmm_coef.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, sys, warnings
 from pathlib import Path
 import pandas as pd

@@ -1,17 +1,11 @@
-"""Sign convention of upper-arm rotation (Supplementary Table S1), added to sign_check_base.json.
-In the same 60 trials, arm_rot_r and arm_rot_l are correlated frame by frame with the angle of the elbow epicondyle axis
-about the humerus in the trunk frame (positive when the lateral epicondyle points forward, i.e. internal rotation).
-Output: output/sign_check.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json
 from pathlib import Path
 import numpy as np, pandas as pd
 from sens_geom import read_trc, marker_rot, site_dir
 
-# participants recorded for the internal set, in file order: the first 20 patients (UUH) and the first 10 controls
 clin = pd.read_csv(CLINICAL_INTERNAL).subject.tolist()
 subs = [s for s in clin if s.startswith("UUH")][:20] + [s for s in clin if not s.startswith("UUH")][:10]
 

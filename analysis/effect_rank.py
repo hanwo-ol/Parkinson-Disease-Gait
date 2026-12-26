@@ -1,12 +1,6 @@
-"""Effect sizes of the 896 pooled features (internal set).
-d = beta_group / SD, SD = standard deviation of the feature across all strides; rank by |d| and by P; per joint angle the
-largest |d| (Figure 2b) and the number of independent signals among the 42 significant features (participant-mean
-Spearman |rho| >= 0.7 counted as one signal).
-Outputs: output/effect_rank.csv, output/effect_rank.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -44,7 +38,6 @@ S = {"n_features": int(len(t)), "n_missing_sd": int(t.sd.isna().sum()),
      "best_rank_d_by_joint": t.groupby("Joint").rank_d.min().sort_values().head(12).to_dict(),
      "max_abs_d_by_joint": t.groupby("Joint").abs_d.max().sort_values(ascending=False).head(12).round(2).to_dict()}
 
-# independent signals among the 42: features with participant-mean Spearman |rho| >= 0.7 count as one signal
 sig = t[t.FDR_Q_pooled < 0.05].index.tolist()
 subj = P.groupby("subject")[sig].mean()
 rho = subj.corr(method="spearman").abs().fillna(0).to_numpy().copy()

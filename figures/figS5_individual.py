@@ -1,13 +1,6 @@
-"""Supplementary Figure S5: upper-arm rotation by participant, internal and external sets.
-armrot = participant mean of (arm_rot_l_mean + arm_rot_r_mean) / 2 (pooled features, mean over strides).
-Horizontal lines: group medians. Post hoc: Mann-Whitney U test (two-sided) and Hodges-Lehmann shift (PD - HC) with a
-percentile bootstrap CI (2,000 resamples of participants within each group, seed 1; internal set first); share of
-patients above the HC median.
-Outputs: output/figureS5_individual.png, output/individual_values.json (aggregates only)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json
 import numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -34,8 +27,6 @@ def hl(x, y):
 
 
 def swarm(v, dx=0.06, dy=1.9):
-    """Horizontal offsets for a beeswarm: each point takes the first of 0, +dx, -dx, +2dx, ... that keeps it at least
-    dx (x) or dy (degrees) away from the points already placed."""
     xs = np.zeros(len(v)); placed = []
     candidates = [0.0] + [s * k * dx for k in range(1, 20) for s in (1, -1)]
     for i in np.argsort(v):

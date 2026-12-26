@@ -1,12 +1,6 @@
-"""Sensitivity analysis: the 42 significant features refitted without age.
-
-value ~ group + C(sex) + C(leading_side), random intercept per participant, REML (internal set).
-Reports how many of the 42 group coefficients keep their sign.
-Output: output/age_sensitivity.csv, output/age_sensitivity.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403
+from paths import *
 import json
 import warnings
 import numpy as np

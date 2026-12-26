@@ -1,15 +1,6 @@
-#!/usr/bin/env python3
-"""Stage 1: OpenCap recordings -> stride-level joint-angle features.
-
-Chains clinical table cleaning (stage0_clinical_prep.py), stride segmentation from heel strikes
-(extract_stride_series_1m_offset.py) and feature extraction from the OpenSim joint angles
-(extract_advanced_kinematics.py). All sites, paths and thresholds come from the config file:
-    python pipeline/run_pipeline.py --config pipeline/config/config_1m_offset.json
-Stride outlier removal and trial selection follow in build_analysis_set.py.
-"""
 import argparse
 import sys as _sys; from pathlib import Path as _P
-_sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # repository root, so that `pipeline` is importable
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
 
 from pipeline.config.config_manager import ConfigManager
 from pipeline.stage0_clinical_prep import run_stage0

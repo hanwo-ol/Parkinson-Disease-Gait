@@ -1,12 +1,3 @@
-"""Stride-level features of the OpenSim joint angles (.mot).
-
-For every stride in gait_stride_series.csv, each joint angle is cut to the stride window and 32 features are
-computed (posture, range, phase-specific, temporal, derivative, frequency and nonlinear measures), plus a
-101-point time-normalised trajectory. Angles of the leading leg use the stride window; angles of the opposite
-leg use that leg's own cycle (STRIDE_DEFINITION.md, sections 5-6).
-  Input:  <out_root>/gait_stride_series.csv, <out_root>/data_prep/cleaned_clinical_crf.csv
-  Output: <out_root>/gait_advanced_kinematics_features.csv, <out_root>/gait_advanced_kinematics_trajectories.csv
-"""
 import argparse
 import warnings
 from pathlib import Path
@@ -36,7 +27,7 @@ def compute_phase_plot_features(y, vel):
         return np.nan, np.nan, np.nan, np.nan
 
     eigenvalues, eigenvectors = np.linalg.eigh(cov)
-    a, b = np.sqrt(eigenvalues)  # semi-major and semi-minor axes (proportional)
+    a, b = np.sqrt(eigenvalues)
 
     area = np.pi * a * b
 
@@ -72,7 +63,6 @@ def extract_features_1d(y, time_arr, t_start, t_end, swing_time):
 
     feats = {}
 
-    # 1. Amplitude
     feats["max"] = np.max(y)
     feats["min"] = np.min(y)
     feats["mean"] = np.mean(y)
@@ -80,7 +70,6 @@ def extract_features_1d(y, time_arr, t_start, t_end, swing_time):
     feats["rms"] = np.sqrt(np.mean(y**2))
     feats["std"] = np.std(y)
 
-    # 2. Phase-specific
     if pd.notna(swing_time) and swing_time > 0:
         t_TO = t_end - swing_time
         stance_mask = time_arr <= t_TO
@@ -98,14 +87,12 @@ def extract_features_1d(y, time_arr, t_start, t_end, swing_time):
             feats["swing_mean"] = np.mean(y[swing_mask])
             feats["swing_rom"] = feats["swing_max"] - feats["swing_min"]
 
-    # 3. Temporal
     argmax_idx = np.argmax(y)
     argmin_idx = np.argmin(y)
     feats["time_to_max_pct"] = (argmax_idx / N) * 100
     feats["time_to_min_pct"] = (argmin_idx / N) * 100
     feats["time_delay_s"] = time_arr[argmax_idx] - t_start
 
-    # 4. Derivatives
     vel = np.gradient(y, dt)
     acc = np.gradient(vel, dt)
     jerk = np.gradient(acc, dt)
@@ -119,13 +106,12 @@ def extract_features_1d(y, time_arr, t_start, t_end, swing_time):
     zero_crossings = np.where(np.diff(np.sign(vel)))[0]
     feats["num_extrema"] = len(zero_crossings)
 
-    # 5. PSD & Harmonics (using FFT for a single stride)
     yf = rfft(y)
     xf = rfftfreq(N, dt)
     power = np.abs(yf)**2
 
     if len(power) > 1:
-        feats["dom_freq"] = xf[np.argmax(power[1:]) + 1]  # ignore DC
+        feats["dom_freq"] = xf[np.argmax(power[1:]) + 1]
         feats["psd_amp"] = np.max(power[1:])
 
         even_h = np.sum(power[2::2])
@@ -133,7 +119,6 @@ def extract_features_1d(y, time_arr, t_start, t_end, swing_time):
         feats["harmonic_ratio"] = even_h / odd_h if odd_h > 0 else np.nan
         feats["index_harmonicity"] = power[1] / np.sum(power[1:7]) if len(power) >= 7 and np.sum(power[1:7]) > 0 else np.nan
 
-    # 6. Regularity (Autocorrelation)
     y_c = y - np.mean(y)
     autocorr = np.correlate(y_c, y_c, mode='full')
     autocorr = autocorr[len(autocorr)//2:]
@@ -143,9 +128,8 @@ def extract_features_1d(y, time_arr, t_start, t_end, swing_time):
         if step_lag < len(autocorr):
             feats["step_reg"] = autocorr[step_lag]
 
-    # 7. Complexity (Lyapunov & Phase Plot)
     try:
-        if N >= 30:  # nolds requires some length
+        if N >= 30:
             feats["lyap_r"] = nolds.lyap_r(y, emb_dim=5, lag=1)
     except Exception:
         pass
@@ -155,7 +139,6 @@ def extract_features_1d(y, time_arr, t_start, t_end, swing_time):
     feats["orbit_ecc"] = ecc
     feats["orbit_asym"] = asym
 
-    # 8. Time-Normalized Trajectory (0 to 100%, 101 points)
     if t_end > t_start:
         t_norm = (time_arr - t_start) / (t_end - t_start)
         t_norm, unique_idx = np.unique(t_norm, return_index=True)
@@ -232,10 +215,6 @@ def run(config_manager):
 
             time_arr = df_slice["time"].values
 
-            # Contra columns are sliced from the contra leg's OWN paired complete
-            # cycle, not this (ipsi/ref) window -- see pipeline/STRIDE_DEFINITION.md
-            # Sec.5. Falls back to skipping contra columns for this stride if the
-            # pairing wasn't available/valid (see extract_stride_series_1m_offset.py).
             df_slice_contra = None
             time_arr_contra = None
             if has_contra:

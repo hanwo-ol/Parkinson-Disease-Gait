@@ -1,15 +1,6 @@
-"""Descriptive results for upper-arm rotation reported in Results (External replication).
-
-1. Participant-level upper-arm rotation (stride mean, averaged over both arms; as in sens_geom.py):
-   SD by group, share of patients above the HC median and above the highest HC value, both sets.
-2. External set: mixed model of upper-arm rotation range of motion (left, right) with 95% CI,
-   same model as the internal 896 features.
-3. External set: replication status of the trunk rotation features among the 42 (from sig42_cards.csv).
-Output: output/armrot_descriptive.json (aggregates only)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403
+from paths import *
 import json
 import warnings
 import numpy as np

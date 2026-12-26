@@ -1,17 +1,6 @@
-"""Sensitivity analyses of the upper-arm rotation difference (Results, Sensitivity analyses).
-A. Strides with |angle| > 90 deg (rule of the curve figures) by group, external-site recordings
-B. External set: gait speed (pelvis displacement / stride duration, from the .mot files) by group (Welch t test), and
-   armrot ~ group + age + sex (+ speed), participant-level OLS
-C. Other components of a flexed posture: trunk flexion and elbow flexion from the primary model; correlation of armrot
-   with trunk flexion in patients
-D. More affected upper limb (internal-set patients): HC-median-subtracted rotation of the more vs the less affected arm,
-   Wilcoxon signed-rank test, median paired difference with participant bootstrap 95% CI (B = 2,000, seed 0)
-E. Internal-set patients at H&Y <= 2 vs controls: armrot ~ group + age + sex, participant-level OLS
-armrot = participant mean of (arm_rot_l_mean + arm_rot_r_mean) / 2. Output: output/quick_checks.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -42,7 +31,6 @@ ti = subj_table(TRAIN_FEATURES_CSV, TRAIN_CLINICAL_CSV, KEEP)
 te = subj_table(VAL_FEATURES_CSV, VAL_CLINICAL_CSV, KEEP)
 clin_all = pd.concat([pd.read_csv(TRAIN_CLINICAL_CSV), pd.read_csv(VAL_CLINICAL_CSV)]).drop_duplicates("subject").set_index("subject")
 
-# ---------------------------------------------------------------- A, B: strides of the external-site recordings
 st = pd.concat([pd.read_csv(STRIDE_SERIES_INTERNAL),
                 pd.read_csv(STRIDE_SERIES_EXTERNAL)])
 st = st[st.subject.str.startswith("JBUH") & (st.stride_index <= 2) & st.subject.isin(set(ti.index) | set(te.index))]
@@ -83,7 +71,6 @@ for lab, f in (("no_speed", "armrot ~ y + age + male"), ("with_speed", "armrot ~
     S["B_speed"][lab] = {"beta_group": float(fit.params["y"]), "ci": [float(lo), float(hi)], "p": float(fit.pvalues["y"]),
                          **({"beta_speed": float(fit.params["speed"]), "p_speed": float(fit.pvalues["speed"])} if "speed" in f else {})}
 
-# ---------------------------------------------------------------- C. other components of a flexed posture
 pl = pd.read_csv(OUT / "pooled_feature_lmm_fdr.csv").set_index("Feature")
 S["C_posture"] = {f: {"beta_group": float(pl.loc[f, "LMM_coef_group_pooled"]), "p": float(pl.loc[f, "P_value_pooled"]),
                       "q": float(pl.loc[f, "FDR_Q_pooled"])}
@@ -92,7 +79,6 @@ pdi = ti[ti.y == 1]
 r = stats.spearmanr(pdi.armrot, pdi.lumbar_extension_cycle_mean)
 S["C_posture"]["PD_corr_armrot_lumbar_ext"] = {"rho": float(r.statistic), "p": float(r.pvalue), "n": int(len(pdi))}
 
-# ---------------------------------------------------------------- D. more affected upper limb
 side = pd.read_csv(CLINICAL_EXTRA_CSV).set_index("subject").more_affected_side.reindex(ti.index)
 hc = ti[ti.y == 0]
 off_l = ti.arm_rot_l_mean - hc.arm_rot_l_mean.median(); off_r = ti.arm_rot_r_mean - hc.arm_rot_r_mean.median()
@@ -108,8 +94,6 @@ S["D_clinical_side"] = {"n": int(len(d)), "n_L": int((d.side == "L").sum()), "n_
                             [2.5, 97.5])],
                         "n_same_or_missing": int((ti.y == 1).sum() - len(d))}
 
-# ---------------------------------------------------------------- E. patients at H&Y <= 2
-# H&Y values outside 1-5 treated as missing
 hy = pd.to_numeric(clin_all.HY_stage, errors="coerce").reindex(ti.index).where(lambda v: v.between(1, 5))
 early = ti[(ti.y == 0) | ((ti.y == 1) & (hy <= 2))]
 fit = smf.ols("armrot ~ y + age + male", early).fit(); lo, hi = fit.conf_int().loc["y"]

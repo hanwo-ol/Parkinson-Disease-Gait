@@ -1,12 +1,6 @@
-"""Gait speed, internal set (Results, Sensitivity analyses; Supplementary Table S3).
-Stride speed = horizontal pelvis displacement / stride duration (.mot files; strides of the primary analysis), mean per
-participant; PD vs HC by Welch t test; armrot ~ group + age + sex (+ speed), participant-level OLS, for the mean of both
-arms and for each arm. The external set is in quick_checks.py (B).
-Output: output/speed_internal.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd

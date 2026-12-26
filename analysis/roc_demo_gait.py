@@ -1,17 +1,6 @@
-"""Classification (Results, Classification; Supplementary Table S5).
-Models: age + sex; gait features; age + sex + gait features; and a negative control in which the gait values are replaced
-by indicators of the missing columns (which encode the leading side).
-Each pooled feature enters as two columns (leading-leg and opposite-leg stride; 1,792 columns). Median imputation,
-standardisation and clipping at +-10 are fitted on each training fold; L2 logistic regression; 5-fold GroupKFold by
-participant (internal, out-of-fold); the five fold models averaged (external). Probabilities averaged per participant.
-95% CIs of AUROC and of AUROC differences: paired bootstrap stratified by group (B = 2,000, seed 2026), models fixed;
-DeLong test for the difference between age + sex and age + sex + gait.
-Outputs: output/roc_demo_gait.csv, output/roc_demo_gait.json, output/roc_demo_gait_preds.csv (per-participant
-probabilities, for Supplementary Figure S6)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -49,7 +38,6 @@ D_tr = np.c_[df_tr["age"].to_numpy(float), (df_tr["sex"] == "M").to_numpy(float)
 D_va = np.c_[df_va["age"].to_numpy(float), (df_va["sex"] == "M").to_numpy(float)]
 G_tr, G_va = df_tr[valid].to_numpy(float), df_va[valid].to_numpy(float)
 MODELS = {"demo": (D_tr, D_va), "gait": (G_tr, G_va), "demo_gait": (np.c_[G_tr, D_tr], np.c_[G_va, D_va]),
-          # negative control: gait values replaced by indicators of which columns are missing (encode the leading side)
           "demo_missing": (np.c_[np.isnan(G_tr).astype(float), D_tr], np.c_[np.isnan(G_va).astype(float), D_va])}
 
 P = {}
@@ -62,7 +50,6 @@ for k, (Xtr, Xva) in MODELS.items():
     P[("external", k)] = per_subject(sva, yva, np.mean(ens, axis=0))
 
 def delong(y, p1, p2):
-    """DeLong test for the difference between two correlated AUROCs (same participants) -> (z, two-sided P)."""
     from scipy import stats
     y = np.asarray(y); Pi, Ni = np.where(y == 1)[0], np.where(y == 0)[0]
     V10, V01, A = [], [], []

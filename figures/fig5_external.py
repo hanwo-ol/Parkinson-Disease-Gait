@@ -1,14 +1,6 @@
-"""Figure 5: external replication.
-(a) group coefficients with 95% CI of the 14 significant upper-arm rotation features, internal vs external set
-    (output/forest_armrot14.csv, external_replication.py);
-(b) external-set gait-cycle curves of arm_rot_l and arm_rot_r (strides of the primary analysis; each arm over the gait cycle
-    of its own side, as in Figure 4; strides with |angle| > 90 deg excluded per side; participant curve = mean of strides;
-    group mean +- 95% CI; not covariate-adjusted).
-Output: output/figure5_external.png
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -34,7 +26,7 @@ pe, _ = build_pooled_wide_df()
 grp_e = pe.groupby("subject").target_binary.first()
 ste = pd.read_csv(STRIDE_SERIES_EXTERNAL)
 ste = ste[ste.subject.isin(grp_e.index) & (ste.stride_index <= 2)]
-from stride_capped_common import load_feature_clinical_pair   # strides of the primary analysis
+from stride_capped_common import load_feature_clinical_pair
 _k = load_feature_clinical_pair(VAL_FEATURES_CSV, VAL_CLINICAL_CSV)[0][["subject", "trial", "stride_index"]]
 ste = ste.merge(_k, on=["subject", "trial", "stride_index"], how="inner")
 assert len(ste) == 92
@@ -54,7 +46,6 @@ for (sj, tr), g in ste.groupby(["subject", "trial"]):
     mm = _mot(pth)
     for _, r in g.iterrows():
         for c in CHC:
-            # each arm over the gait cycle of its own side, as in Figure 4
             t0, t1 = (r.t_start, r.t_end) if c[-1] == r.leading_side.lower() else (r.contra_t_start, r.contra_t_end)
             if not (np.isfinite(t0) and np.isfinite(t1)):
                 continue
@@ -70,7 +61,6 @@ for (sj, tr), g in ste.groupby(["subject", "trial"]):
 fig = plt.figure(figsize=(15, 7.0))
 gsf = fig.add_gridspec(2, 2, width_ratios=[1.15, 1], hspace=0.32, wspace=0.22)
 
-# ---------------------------------------------------------------- (a) forest plot
 a1 = fig.add_subplot(gsf[:, 0])
 cur, y, heads = len(fr) + 1, np.zeros(len(fr)), []
 for sd, lab in (("l", "Left arm (arm_rot_l)"), ("r", "Right arm (arm_rot_r)")):
@@ -97,9 +87,8 @@ h = [Line2D([], [], marker="o", color=INT, label="Internal set"),
 a1.legend(handles=h, frameon=False, loc="upper left", bbox_to_anchor=(-0.01, -0.07), fontsize=9.5, ncol=3)
 a1.set_title("a  Group coefficients of upper-arm rotation features", loc="left", fontweight="bold", fontsize=12.5)
 
-# ---------------------------------------------------------------- (b) external curves
 axs = []
-gsb = gsf[:, 1].subgridspec(3, 1, height_ratios=[0.06, 1, 1], hspace=0.38)   # empty top row leaves room for the panel header
+gsb = gsf[:, 1].subgridspec(3, 1, height_ratios=[0.06, 1, 1], hspace=0.38)
 for k, c in enumerate(CHC):
     ax = fig.add_subplot(gsb[k + 1]); axs.append(ax)
     for gv, col, lab in ((0, HCC, "HC"), (1, PDC, "PD")):
@@ -116,7 +105,7 @@ for k, c in enumerate(CHC):
         ax.legend(frameon=False, fontsize=9.5, loc="upper right", ncol=2)
 lo = min(a.get_ylim()[0] for a in axs); hi = max(a.get_ylim()[1] for a in axs)
 for a in axs:
-    a.set_ylim(lo, hi)   # same vertical scale for left and right
+    a.set_ylim(lo, hi)
 fig.canvas.draw()
 ta = a1.title.get_window_extent().transformed(fig.transFigure.inverted())
 fig.text(axs[0].get_position().x0, ta.y0, "b  External set: gait-cycle curves", fontsize=12.5, fontweight="bold", ha="left", va="bottom")

@@ -1,12 +1,6 @@
-"""Trial-to-trial consistency of upper-arm rotation within a session (Results, Sensitivity analyses).
-Per trial: (arm_rot_l + arm_rot_r) / 2 averaged over the first two strides (.mot files; strides with |angle| > 90 deg
-excluded per side). First two available 6-m trials per participant. ICC(2,1) (two-way random, absolute agreement, single
-measure) with participant bootstrap 95% CI (B = 2,000); SEM = SD * sqrt(1 - ICC); MDC95 = 1.96 * sqrt(2) * SEM.
-Output: output/reliability.json (aggregates only)
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd

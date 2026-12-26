@@ -1,14 +1,6 @@
-"""External replication of the 42 features significant in the internal set.
-
-The primary model (value ~ group + age + C(sex) + C(leading_side), random intercept per participant, REML) is fitted
-unchanged in the external set for each of the 42 features. P values are BH-FDR corrected over the 42; a feature is
-replicated when the external q < 0.05 and the sign of the group coefficient matches the internal estimate.
-effect_sd = beta_group / SD of the participant means of the feature in the internal set (Supplementary Figure S4).
-Outputs: output/sig42_cards.csv (one row per feature), output/external_summary.json
-"""
 import sys as _sys; from pathlib import Path as _P
 _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
-from paths import *  # noqa: F401,F403  (all input/output locations)
+from paths import *
 import json
 import warnings
 import numpy as np
@@ -23,9 +15,9 @@ warnings.filterwarnings("ignore")
 sig = significant_features()
 SIG = sig.Feature.tolist()
 
-pooled_i, _ = build_pooled_wide_df()                 # internal set
+pooled_i, _ = build_pooled_wide_df()
 scc.FEATURES_CSV, scc.CLINICAL_CSV = VAL_FEATURES_CSV, VAL_CLINICAL_CSV
-pooled_e, _ = build_pooled_wide_df()                 # external set
+pooled_e, _ = build_pooled_wide_df()
 
 ext = []
 for f in SIG:
